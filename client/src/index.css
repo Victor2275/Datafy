@@ -24,6 +24,9 @@ body {
   background-color: #1a1a1a;
   padding: 1.5rem 2rem;
   border-bottom: 1px solid #282828;
+  display: flex; 
+  align-items: center;
+  justify-content: space-between; 
 }
 
 .header h1 {
