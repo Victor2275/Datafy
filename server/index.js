@@ -20,7 +20,7 @@ const {
 } = process.env;
 
 app.get("/auth/login", (_req, res) => {
-  const scope = "user-read-email user-top-read";
+  const scope = "user-read-private user-read-email user-read-recently-played user-read-currently-playing";
 
   const params = new URLSearchParams({
     response_type: "code",
@@ -32,6 +32,8 @@ app.get("/auth/login", (_req, res) => {
 
   res.redirect(`https://accounts.spotify.com/authorize?${params.toString()}`);
 });
+
+let spotifyTokens = null;
 
 app.get("/auth/callback", async (req, res) => {
   const code = req.query.code;
@@ -54,12 +56,59 @@ app.get("/auth/callback", async (req, res) => {
       }
     );
 
-    console.log("Access token:", response.data.access_token);
+    spotifyTokens = {
+      access_token: response.data.access_token,
+      refresh_token: response.data.refresh_token,
+      expires_in: Date.now() + response.data.expires_in * 1000
+    }
+
+    console.log("Access token:", spotifyTokens.access_token);
+    console.log("Expires in:", spotifyTokens.expires_in, " seconds");
+
     res.redirect("http://localhost:5173/?loggedIn=true");
+
   } catch (err) {
     console.error(err.response?.data || err.message);
     res.status(500).send("auth failed");
   }
+});
+
+async function refreshAccessToken(){
+  const response = await axios.post(
+    "https://accounts.spotify.com/api/token",
+    new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: spotifyTokens.refresh_token
+    }),
+    {
+      headers: {
+        Authorization:
+        "Basic " + 
+        Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64"),
+      },
+    }
+  );
+ 
+  spotifyTokens.access_token = response.data.access_token;
+  spotifyTokens.expires_in = Date.now() + response.data.expires_in * 1000;
+  console.log("Access token refreshed:", spotifyTokens.access_token);
+}
+
+app.get("/auth/recent", async (req, res) => {
+  if (Date.now() > spotifyTokens.expires_in) {
+      spotifyTokens.access_token = await refreshAccessToken();
+  }
+
+  const spotifyRes = await axios.get(
+    "https://api.spotify.com/v1/me/player/recently-played",
+      {
+        headers: {
+          Authorization: `Bearer ${spotifyTokens.access_token}`
+        }
+      }
+  );
+
+  res.json(spotifyRes.data);
 });
 
 https
