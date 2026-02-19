@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './ListeningHistory.css';
 
 interface HistoryEntry {
-  id: number;
+  id: string;
   songTitle: string;
   artist: string;
   genre: string;
@@ -13,42 +13,30 @@ interface HistoryEntry {
 }
 
 export default function ListeningHistory() {
-  // TODO: Get actual data from backend. Mock data for now 
-  const [entries] = useState<HistoryEntry[]>([
-    {
-      id: 1,
-      songTitle: 'Mighthy Bruins',
-      artist: 'UCLA',
-      genre: 'Game song',
-      dateListened: '2026-02-06',
-      mood: 'energetic',
-      rating: 10,
-      notes: 'Perfect for morning runs'
-    },
-    {
-      id: 2,
-      songTitle: 'Someone Like You',
-      artist: 'Adele',
-      genre: 'Pop',
-      dateListened: '2026-02-05',
-      mood: 'nostalgic',
-      rating: 8,
-      notes: 'Cries in React'
-    },
-    {
-      id: 3,
-      songTitle: 'Levitating',
-      artist: 'Dua Lipa',
-      genre: 'Disco-Pop',
-      dateListened: '2026-02-04',
-      mood: 'happy',
-      rating: 8,
-      notes: 'Wow'
-    }
-  ]);
-
+  const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterMood, setFilterMood] = useState('');
+
+  useEffect(() => {
+    async function getEntries() {
+      const res = await fetch("/auth/recent");
+      if (res.status === 401) return;
+      const data = await res.json();
+      const mapped = data.items.map((item: any) => ({
+        id: item.track.id + item.played_at,
+        songTitle: item.track.name,
+        artist: item.track.artists.map((a:any) => a.name).join(", "),
+        genre: "—",
+        dateListened: item.played_at,
+        mood: "",
+        rating: 0,
+        notes: ""
+      }));
+      setEntries(mapped);
+    }
+    getEntries();
+  }, []);
+
 
   const filteredEntries = entries.filter(entry => {
     const matchesSearch = 

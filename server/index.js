@@ -82,6 +82,7 @@ async function refreshAccessToken(){
     }),
     {
       headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
         Authorization:
         "Basic " + 
         Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64"),
@@ -92,9 +93,14 @@ async function refreshAccessToken(){
   spotifyTokens.access_token = response.data.access_token;
   spotifyTokens.expires_in = Date.now() + response.data.expires_in * 1000;
   console.log("Access token refreshed:", spotifyTokens.access_token);
+  return spotifyTokens.access_token;
 }
 
 app.get("/auth/recent", async (req, res) => {
+  if (!spotifyTokens?.access_token) {
+    return res.status(401).json({error: "Log in"})
+  }
+
   if (Date.now() > spotifyTokens.expires_in) {
       spotifyTokens.access_token = await refreshAccessToken();
   }
