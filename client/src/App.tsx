@@ -2,19 +2,17 @@ import { useState } from 'react'
 import Navbar from './components/Navbar.tsx'
 import AddEntry from './components/AddEntry.tsx'
 import ListeningHistory from './components/ListeningHistory.tsx'
-import Login from "./components/Login.tsx"
 import './index.css'
 
 type Page = 'dashboard' | 'log' | 'history' | 'search'
 
 export default function App() {
   const [activePage, setActivePage] = useState<Page>('dashboard')
+  const [loggedIn, setLoggedIn] = useState(false)
 
   return (
     <div className="app">
-      <header className="header">
-        <h1>datafy</h1>
-      </header>
+      <Navbar activePage={activePage} onNavigate={setActivePage} loggedIn={loggedIn} setLoggedIn={setLoggedIn} />
       
       <main className="main-content">
         {activePage === 'dashboard' && (
@@ -25,7 +23,7 @@ export default function App() {
             </div>
             <div className="dashboard-grid">
               <AddEntry />
-              <ListeningHistory />
+              <ListeningHistory loggedIn={loggedIn} />
             </div>
           </div>
         )}
@@ -46,7 +44,7 @@ export default function App() {
               <h2>History</h2>
               <p>Browse your past listening sessions</p>
             </div>
-            <ListeningHistory />
+            <ListeningHistory loggedIn={loggedIn} />
           </div>
         )}
 

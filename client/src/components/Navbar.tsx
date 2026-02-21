@@ -1,6 +1,7 @@
 import { useState, type JSX } from 'react'
 import { LayoutDashboard, PlusCircle, History, Search } from 'lucide-react'
 import { SiSpotify } from 'react-icons/si'
+import Login from './Login'
 import './Navbar.css'
 
 type Page = 'dashboard' | 'log' | 'history' | 'search'
@@ -8,6 +9,8 @@ type Page = 'dashboard' | 'log' | 'history' | 'search'
 interface NavbarProps {
   activePage: Page
   onNavigate: (page: Page) => void
+  loggedIn: boolean
+  setLoggedIn: (v: boolean) => void
 }
 
 const navItems: { id: Page; label: string; icon: JSX.Element }[] = [
@@ -17,7 +20,7 @@ const navItems: { id: Page; label: string; icon: JSX.Element }[] = [
   { id: 'search',    label: 'Search',     icon: <Search          size={16} strokeWidth={1.75} /> },
 ]
 
-export default function Navbar({ activePage, onNavigate }: NavbarProps) {
+export default function Navbar({ activePage, onNavigate, loggedIn, setLoggedIn }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -45,16 +48,15 @@ export default function Navbar({ activePage, onNavigate }: NavbarProps) {
           ))}
         </ul>
 
-        {/* Right side — profile area */}
         <div className="navbar-right">
-          <button className="spotify-badge">
-            <SiSpotify size={14} />
-            <span>Connected</span>
-          </button>
+          <Login loggedIn={loggedIn} setLoggedIn={setLoggedIn} />
 
-          <button className="avatar-btn" aria-label="User profile">
-            <span>hi</span>
-          </button>
+          {loggedIn && (
+            <button className="spotify-badge">
+              <SiSpotify size={14} />
+              <span>Connected</span>
+            </button>
+          )}
         </div>
 
         {/* Mobile hamburger */}
