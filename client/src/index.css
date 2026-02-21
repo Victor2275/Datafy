@@ -24,9 +24,6 @@ body {
   background-color: #1a1a1a;
   padding: 1.5rem 2rem;
   border-bottom: 1px solid #282828;
-  display: flex; 
-  align-items: center;
-  justify-content: space-between; 
 }
 
 .header h1 {
@@ -38,17 +35,40 @@ body {
 
 .main-content {
   flex: 1;
-  padding: 2rem;
+  padding: 2.5rem 2rem;
   max-width: 1400px;
   width: 100%;
   margin: 0 auto;
 }
 
+.page-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.page-heading h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+}
+
+.page-heading p {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  margin-top: 2rem;
+  gap: 1.5rem;
 }
 
 @media (max-width: 968px) {
@@ -57,15 +77,16 @@ body {
   }
 }
 
-.section {
-  background-color: #1a1a1a;
-  border-radius: 8px;
-  padding: 1.5rem;
-  border: 1px solid #282828;
-}
-
-.section h2 {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
-  color: #ffffff;
+.placeholder-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 260px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 0.9rem;
 }
