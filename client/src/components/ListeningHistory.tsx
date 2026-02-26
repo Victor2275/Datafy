@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import './ListeningHistory.css';
 
-interface HistoryEntry {
+export interface HistoryEntry {
   id: string;
   songTitle: string;
   artist: string;
@@ -14,10 +14,13 @@ interface HistoryEntry {
 
 interface Props {
   loggedIn: boolean;
+  entries: HistoryEntry[];
+  setEntries: React.Dispatch<React.SetStateAction<HistoryEntry[]>>;
+  onSelectEntry?: (entry: HistoryEntry) => void;
+  selectedEntry?: HistoryEntry | null;
 }
 
-export default function ListeningHistory({ loggedIn }: Props) {
-  const [entries, setEntries] = useState<HistoryEntry[]>([]);
+export default function ListeningHistory({   loggedIn, entries, setEntries, onSelectEntry, selectedEntry }: Props) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterMood, setFilterMood] = useState('');
   const [loading, setLoading] = useState(false);
@@ -45,7 +48,7 @@ export default function ListeningHistory({ loggedIn }: Props) {
           songTitle: item.track.name,
           artist: item.track.artists.map((a: any) => a.name).join(", "),
           genre: "—",
-          dateListened: item.played_at,
+          dateListened: new Date(item.played_at).toLocaleDateString("en-CA"),
           mood: "",
           rating: 0,
           notes: ""
@@ -59,7 +62,7 @@ export default function ListeningHistory({ loggedIn }: Props) {
     }
 
     getEntries();
-  }, [loggedIn]);
+  }, [loggedIn, setEntries]);
 
   const filteredEntries = entries.filter(entry => {
     const matchesSearch =
@@ -114,7 +117,14 @@ export default function ListeningHistory({ loggedIn }: Props) {
               </div>
             ) : (
               filteredEntries.map(entry => (
-                <div key={entry.id} className="entry-card">
+                <div
+                  key={entry.id}
+                  className={`entry-card ${
+                    selectedEntry?.id === entry.id ? "selected" : ""
+                  }`}
+                  onClick={() => onSelectEntry?.(entry)}
+                  style={{ cursor: "pointer" }}
+                >
                   <div className="entry-header">
                     <div className="song-info">
                       <h3>{entry.songTitle}</h3>

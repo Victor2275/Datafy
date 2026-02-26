@@ -98,15 +98,41 @@ async function refreshAccessToken(){
 
 app.get("/auth/recent", async (req, res) => {
   if (!spotifyTokens?.access_token) {
-    return res.status(401).json({error: "Log in"})
+    return res.status(401).json({ error: "Log in" });
   }
 
   if (Date.now() > spotifyTokens.expires_in) {
-      spotifyTokens.access_token = await refreshAccessToken();
+    spotifyTokens.access_token = await refreshAccessToken();
   }
 
+  try {
+    const spotifyRes = await axios.get(
+      "https://api.spotify.com/v1/me/player/recently-played",
+      {
+        headers: {
+          Authorization: `Bearer ${spotifyTokens.access_token}`,
+        },
+      }
+    );
+
+    res.json(spotifyRes.data);
+
+  } catch (err) {
+    console.error(err.response?.data || err.message);
+    res.status(500).json({ error: "fetching history failed" });
+  }
+});
+
+app.get("/auth/me", async (req, res) => {
+  if (!spotifyTokens?.access_token) {
+    return res.status(401).json({error: "Log in"})
+  }
+  if (Date.now() > spotifyTokens.expires_in) {
+      spotifyTokens.access_token = await refreshAccessToken();
+  }
+ try {
   const spotifyRes = await axios.get(
-    "https://api.spotify.com/v1/me/player/recently-played",
+    "https://api.spotify.com/v1/me",
       {
         headers: {
           Authorization: `Bearer ${spotifyTokens.access_token}`
@@ -114,7 +140,14 @@ app.get("/auth/recent", async (req, res) => {
       }
   );
 
-  res.json(spotifyRes.data);
+  res.json({
+    display_name: spotifyRes.data.display_name,
+    email: spotifyRes.data.email,
+  });
+} catch (err) {
+  console.error(err.response?.data || err.message);
+  res.status(500).json({ error: "fetching user failed" });
+}
 });
 
 https

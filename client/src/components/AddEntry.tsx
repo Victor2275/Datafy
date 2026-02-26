@@ -1,43 +1,37 @@
 import { useState } from 'react';
 import './AddEntry.css';
+import type { HistoryEntry } from './ListeningHistory';
 
-interface ListeningEntry {
-  songTitle: string;
-  artist: string;
-  genre: string;
-  dateListened: string;
-  mood: string;
-  rating: number;
-  notes: string;
+interface AddEntryProps {
+  selectedEntry: HistoryEntry | null;
+  onUpdateEntry: (entry: HistoryEntry) => void;
 }
 
-export default function AddEntry() {
-  const [entry, setEntry] = useState<ListeningEntry>({
-    songTitle: '',
-    artist: '',
-    genre: '',
-    dateListened: new Date().toISOString().split('T')[0],
-    mood: '',
-    rating: 0,
-    notes: ''
-  });
+const emptyEntry: HistoryEntry = {
+  id: '',
+  songTitle: '',
+  artist: '',
+  genre: '',
+  dateListened: new Date().toISOString().split('T')[0],
+  mood: '',
+  rating: 0,
+  notes: ''
+};
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // TODO: Send to backend when ready
-    console.log('Entry submitted:', entry);
-    
-    // Reset form
-    setEntry({
-      songTitle: '',
-      artist: '',
-      genre: '',
-      dateListened: new Date().toISOString().split('T')[0],
-      mood: '',
-      rating: 0,
-      notes: ''
-    });
-  };
+export default function AddEntry({ selectedEntry, onUpdateEntry }: AddEntryProps) {
+  const [entry, setEntry] = useState(
+  selectedEntry ?? emptyEntry
+);
+
+const handleSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
+
+  if (selectedEntry) {
+    onUpdateEntry(entry);
+  }
+
+  console.log('Entry submitted:', entry);
+};
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -49,7 +43,7 @@ export default function AddEntry() {
 
   return (
     <div className="add-entry">
-      <h2>Add Listening Entry</h2>
+      <h2>{selectedEntry ? "Edit Listening Entry" : "Add Listening Entry"}</h2>
       <form onSubmit={handleSubmit}>
         <div className="form-row">
           <div className="form-group">
@@ -59,8 +53,7 @@ export default function AddEntry() {
               id="songTitle"
               name="songTitle"
               value={entry.songTitle}
-              onChange={handleChange}
-              required
+              readOnly
             />
           </div>
           
@@ -71,8 +64,7 @@ export default function AddEntry() {
               id="artist"
               name="artist"
               value={entry.artist}
-              onChange={handleChange}
-              required
+              readOnly
             />
           </div>
         </div>
@@ -96,7 +88,7 @@ export default function AddEntry() {
               id="dateListened"
               name="dateListened"
               value={entry.dateListened}
-              onChange={handleChange}
+              readOnly
             />
           </div>
         </div>
@@ -147,7 +139,7 @@ export default function AddEntry() {
         </div>
 
         <button type="submit" className="submit-btn">
-          Add Entry
+          {selectedEntry ? "Update Entry" : "Add Entry"}
         </button>
       </form>
     </div>

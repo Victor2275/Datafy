@@ -289,3 +289,9 @@
     padding: 0 1.25rem;
   }
 }
+
+.welcome-text {
+  margin-right: 1.2rem;
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.7);
+}

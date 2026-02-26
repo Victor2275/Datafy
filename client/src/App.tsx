@@ -1,18 +1,52 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Navbar from './components/Navbar.tsx'
 import AddEntry from './components/AddEntry.tsx'
 import ListeningHistory from './components/ListeningHistory.tsx'
+import type { HistoryEntry } from './components/ListeningHistory'
 import './index.css'
 
-type Page = 'dashboard' | 'log' | 'history' | 'search'
+type Page = 'dashboard' | 'history' | 'search'
 
 export default function App() {
   const [activePage, setActivePage] = useState<Page>('dashboard')
-  const [loggedIn, setLoggedIn] = useState(false)
+  const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null);
+  const [userName, setUserName] = useState<string | null>(null);
+  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
+  const [loggedIn, setLoggedIn] = useState(() => {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("loggedIn") === "true";
+});
+
+  useEffect(() => {
+  if (!loggedIn) return;
+
+  async function fetchUser() {
+    try {
+      const res = await fetch("/auth/me");
+      const data = await res.json();
+      setUserName(data.display_name);
+      console.log("User name:", data.display_name);
+      } catch (err) {
+      console.error("fetching user failed", err);
+    }
+  }
+
+  fetchUser();
+}, [loggedIn]);
+
+  function handleUpdateEntry(updated: HistoryEntry) {
+  setHistoryEntries(prev =>
+    prev.map(entry =>
+      entry.id === updated.id ? updated : entry
+    )
+  );
+
+  setSelectedEntry(updated);
+}
 
   return (
     <div className="app">
-      <Navbar activePage={activePage} onNavigate={setActivePage} loggedIn={loggedIn} setLoggedIn={setLoggedIn} />
+      <Navbar activePage={activePage} onNavigate={setActivePage} loggedIn={loggedIn} setLoggedIn={setLoggedIn} userName={userName} />
       
       <main className="main-content">
         {activePage === 'dashboard' && (
@@ -22,19 +56,28 @@ export default function App() {
               <p>Your listening stats at a glance</p>
             </div>
             <div className="dashboard-grid">
-              <AddEntry />
-              <ListeningHistory loggedIn={loggedIn} />
+              {selectedEntry ? (
+              <AddEntry
+                key={selectedEntry.id}
+                selectedEntry={selectedEntry}
+                onUpdateEntry={handleUpdateEntry}
+              />
+              ) : (
+              <div className="select-song">
+                <h2>Select a song to get started.</h2>
+                <div className="no-entries">
+                  <p>Click on a song from the listening history.</p>
+                </div>
+              </div>
+              )}
+              <ListeningHistory 
+                loggedIn={loggedIn} 
+                entries={historyEntries}
+                setEntries={setHistoryEntries}
+                onSelectEntry={setSelectedEntry}
+                selectedEntry={selectedEntry}
+              />
             </div>
-          </div>
-        )}
-
-        {activePage === 'log' && (
-          <div className="page-section">
-            <div className="page-heading">
-              <h2>Log Entry</h2>
-              <p>Record what you've been listening to</p>
-            </div>
-            <AddEntry />
           </div>
         )}
 
@@ -44,8 +87,12 @@ export default function App() {
               <h2>History</h2>
               <p>Browse your past listening sessions</p>
             </div>
-            <ListeningHistory loggedIn={loggedIn} />
-          </div>
+            <ListeningHistory 
+            loggedIn={loggedIn} 
+              entries={historyEntries}
+              setEntries={setHistoryEntries}
+            />
+            </div>
         )}
 
         {activePage === 'search' && (
