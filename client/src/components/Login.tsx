@@ -20,12 +20,14 @@ export default function Login({ loggedIn, setLoggedIn }: LoginProps) {
     window.location.href = "/auth/login";
   }
 
+  if (loggedIn) return null; 
+  
   return (
     <button
       className="spotify-login"
-      onClick={!loggedIn ? handleLogin : undefined}
+      onClick={handleLogin}
     >
-      {loggedIn ? "Account" : "Login"}
+      Login
       <img src={logo} className="spotify-logo" />
     </button>
   );

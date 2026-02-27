@@ -47,7 +47,7 @@ export default function ListeningHistory({   loggedIn, entries, setEntries, onSe
           id: item.track.id + item.played_at,
           songTitle: item.track.name,
           artist: item.track.artists.map((a: any) => a.name).join(", "),
-          genre: "—",
+          genre: item.genre ?? "-",
           dateListened: new Date(item.played_at).toLocaleDateString("en-CA"),
           mood: "",
           rating: 0,

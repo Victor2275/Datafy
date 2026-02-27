@@ -96,6 +96,23 @@ async function refreshAccessToken(){
   return spotifyTokens.access_token;
 }
 
+async function fetchGenre(accessToken, artistId) {
+  const ids = [...new Set(artistId)].filter(Boolean).slice(0, 50); 
+  if (ids.length === 0) return {};
+
+  const artistRes = await axios.get(
+    `https://api.spotify.com/v1/artists?ids=${ids.join(",")}`,
+    { headers: { Authorization: `Bearer ${accessToken}`}}
+  ); 
+
+  const map = {}; 
+  for (const artist of artistRes.data.artists) {
+    map[artist.id] = artist.genres || []; 
+  }
+
+  return map; 
+}
+
 app.get("/auth/recent", async (req, res) => {
   if (!spotifyTokens?.access_token) {
     return res.status(401).json({ error: "Log in" });
@@ -115,8 +132,19 @@ app.get("/auth/recent", async (req, res) => {
       }
     );
 
-    res.json(spotifyRes.data);
-
+    const items = spotifyRes.data.items || []; 
+    const artistIds = items.map((it) => it?.track?.artists?.[0]?.id).filter(Boolean); 
+    const genreMap = await fetchGenre(spotifyTokens.access_token, artistIds); 
+    const addGenre = items.map((it) => {
+      const first = it?.track?.artists?.[0]?.id; 
+      const genres = (first && genreMap[first]) || []; 
+      return {
+        ...it,
+        genre: genres[0] || "-",
+        genres: genres.slice(0, 3), 
+      }
+    });
+    return res.json({...spotifyRes.data, items: addGenre}); 
   } catch (err) {
     console.error(err.response?.data || err.message);
     res.status(500).json({ error: "fetching history failed" });

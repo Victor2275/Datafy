@@ -41,7 +41,7 @@ export default function App() {
     )
   );
 
-  setSelectedEntry(updated);
+  setSelectedEntry(null);
 }
 
   return (
