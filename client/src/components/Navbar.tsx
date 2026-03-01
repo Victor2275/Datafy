@@ -1,23 +1,26 @@
 import { useState, type JSX } from 'react'
-import { LayoutDashboard, PlusCircle, History, Search } from 'lucide-react'
+import { LayoutDashboard, History, Search } from 'lucide-react'
 import { SiSpotify } from 'react-icons/si'
+import Login from './Login'
 import './Navbar.css'
 
-type Page = 'dashboard' | 'log' | 'history' | 'search'
+type Page = 'dashboard' | 'history' | 'search'
 
 interface NavbarProps {
   activePage: Page
   onNavigate: (page: Page) => void
+  loggedIn: boolean
+  setLoggedIn: (v: boolean) => void
+  userName: string | null;
 }
 
 const navItems: { id: Page; label: string; icon: JSX.Element }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={16} strokeWidth={1.75} /> },
-  { id: 'log',       label: 'Log Entry',  icon: <PlusCircle      size={16} strokeWidth={1.75} /> },
   { id: 'history',   label: 'History',    icon: <History         size={16} strokeWidth={1.75} /> },
   { id: 'search',    label: 'Search',     icon: <Search          size={16} strokeWidth={1.75} /> },
 ]
 
-export default function Navbar({ activePage, onNavigate }: NavbarProps) {
+export default function Navbar({ activePage, onNavigate, loggedIn, setLoggedIn, userName }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -45,16 +48,22 @@ export default function Navbar({ activePage, onNavigate }: NavbarProps) {
           ))}
         </ul>
 
-        {/* Right side — profile area */}
         <div className="navbar-right">
-          <button className="spotify-badge">
-            <SiSpotify size={14} />
-            <span>Connected</span>
-          </button>
 
-          <button className="avatar-btn" aria-label="User profile">
-            <span>hi</span>
-          </button>
+          {loggedIn && userName && (
+            <span className="welcome-text">
+              Welcome, {userName}
+            </span>
+          )}
+
+          <Login loggedIn={loggedIn} setLoggedIn={setLoggedIn} />
+
+          {loggedIn && (
+            <button className="spotify-badge">
+              <SiSpotify size={14} />
+              <span>Connected</span>
+            </button>
+          )}
         </div>
 
         {/* Mobile hamburger */}

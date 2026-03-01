@@ -87,3 +87,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+input[readonly] {
+  background-color: #1f1f1f;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
