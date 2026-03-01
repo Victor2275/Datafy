@@ -5,6 +5,12 @@ import mongoose from "mongoose";
 
 // Blueprint for what a listening entry looks like in the database
 const entrySchema = new mongoose.Schema({
+  // Links this entry to a specific user
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
   // The song title - must be provided
   song_title: {
     type: String,

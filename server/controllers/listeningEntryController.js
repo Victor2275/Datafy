@@ -7,10 +7,11 @@ import ListeningEntry from "../models/ListeningEntry.js";
 export async function createEntry(req, res) {
   try {
     // Pull all the fields out of what the user sent
-    const { song_title, artist, genre, date_listened, mood, rating, notes } = req.body;
+    const { song_title, artist, genre, date_listened, mood, rating, notes, userId } = req.body;
 
     // Create a new entry using our ListeningEntry model
     const entry = new ListeningEntry({
+      userId,
       song_title,
       artist,
       genre,
@@ -31,11 +32,14 @@ export async function createEntry(req, res) {
   }
 }
 
-// GET - retrieves all listening entries from the database
+// GET - retrieves all listening entries for a specific user
 export async function getEntries(req, res) {
   try {
-    // Find all entries in the database
-    const entries = await ListeningEntry.find();
+    // Get the userId from the request query
+    const { userId } = req.query;
+
+    // Find only entries that belong to this user
+    const entries = await ListeningEntry.find({ userId });
 
     // Send them back
     res.status(200).json(entries);
