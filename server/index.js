@@ -3,9 +3,14 @@ import dotenv from "dotenv";
 import https from "https";
 import fs from "fs";
 import axios from "axios";
+import listeningEntryRoute from "./routes/listeningEntryRoute.js";
+import { calculateStreak } from './controllers/streakUtils.js';
 
 dotenv.config();
 const app = express();
+
+app.use(express.json());
+app.use("/api/listening-entries", listeningEntryRoute);
 
 app.use((req, _res, next) => {
   console.log(req.method, req.url);
@@ -158,24 +163,56 @@ app.get("/auth/me", async (req, res) => {
   if (Date.now() > spotifyTokens.expires_in) {
       spotifyTokens.access_token = await refreshAccessToken();
   }
- try {
-  const spotifyRes = await axios.get(
-    "https://api.spotify.com/v1/me",
+  try {
+    const spotifyRes = await axios.get(
+      "https://api.spotify.com/v1/me",
+        {
+          headers: {
+            Authorization: `Bearer ${spotifyTokens.access_token}`
+          }
+        }
+    );
+
+    res.json({
+      display_name: spotifyRes.data.display_name,
+      email: spotifyRes.data.email,
+    });
+  } catch (err) {
+    console.error(err.response?.data || err.message);
+    res.status(500).json({ error: "fetching user failed" });
+  }
+});
+
+app.get("/auth/streak", async (req, res) => {
+  if (!spotifyTokens?.access_token) {
+    return res.status(401).json({ error: "Not logged in" });
+  }
+
+  if (Date.now() > spotifyTokens.expires_in) {
+    spotifyTokens.access_token = await refreshAccessToken();
+  }
+
+  try {
+    const spotifyRes = await axios.get(
+      "https://api.spotify.com/v1/me/player/recently-played",
       {
         headers: {
-          Authorization: `Bearer ${spotifyTokens.access_token}`
-        }
+          Authorization: `Bearer ${spotifyTokens.access_token}`,
+        },
+        params: { limit: 50 },
       }
-  );
+    );
 
-  res.json({
-    display_name: spotifyRes.data.display_name,
-    email: spotifyRes.data.email,
-  });
-} catch (err) {
-  console.error(err.response?.data || err.message);
-  res.status(500).json({ error: "fetching user failed" });
-}
+    const entries = spotifyRes.data.items.map(item => ({
+      dateListened: new Date(item.played_at).toISOString().split('T')[0],
+    }));
+
+    const streakData = calculateStreak(entries);
+    res.json(streakData);
+  } catch (err) {
+    console.error(err.response?.data || err.message);
+    res.status(500).json({ error: "Failed to calculate streak" });
+  }
 });
 
 https
