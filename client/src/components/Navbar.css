@@ -164,6 +164,25 @@
   background: rgba(29, 185, 84, 0.15);
 }
 
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
 /* Avatar button */
 .avatar-btn {
   display: flex;
@@ -246,7 +265,7 @@
 }
 
 .mobile-menu.open {
-  max-height: 300px;
+  max-height: 400px; /* increased from 300px to fit footer content */
   padding: 0.5rem 1.5rem 1rem;
   border-top-color: rgba(255, 255, 255, 0.06);
 }
@@ -278,6 +297,28 @@
   background: rgba(29, 185, 84, 0.1);
 }
 
+/* ── Mobile menu footer (login/logout) ───────────────────── */
+.mobile-menu-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.75rem;
+  margin-top: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.mobile-welcome {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 0 1rem;
+}
+
+.mobile-login {
+  padding: 0 0.25rem;
+}
+
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 768px) {
   .navbar-links { display: none; }
@@ -292,12 +333,12 @@
 
 .welcome-text {
   margin-right: 1.2rem;
-  font-family: "DM Sans", sans-serif; 
+  font-family: "DM Sans", sans-serif;
   font-size: 0.8rem;
-  font-weight: 500; 
-  letter-spacing: 0.02em; 
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: rgba(255, 255, 255, 0.55);
-  display: flex; 
+  display: flex;
   align-items: center;
-  height: 34px; 
+  height: 34px;
 }

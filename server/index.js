@@ -3,10 +3,17 @@ import dotenv from "dotenv";
 import https from "https";
 import fs from "fs";
 import axios from "axios";
+import mongoose from "mongoose";
 import listeningEntryRoute from "./routes/listeningEntryRoute.js";
 import { calculateStreak } from './controllers/streakUtils.js';
+import ListeningEntry from './models/ListeningEntry.js';
 
 dotenv.config();
+mongoose.connect(process.env.MONGODB_URI, {
+  dbName: "entries",
+})
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => console.error('MongoDB connection error:', err));
 const app = express();
 
 app.use(express.json());
@@ -176,6 +183,7 @@ app.get("/auth/me", async (req, res) => {
     res.json({
       display_name: spotifyRes.data.display_name,
       email: spotifyRes.data.email,
+      spotify_id: spotifyRes.data.id, 
     });
   } catch (err) {
     console.error(err.response?.data || err.message);
@@ -188,29 +196,22 @@ app.get("/auth/streak", async (req, res) => {
     return res.status(401).json({ error: "Not logged in" });
   }
 
-  if (Date.now() > spotifyTokens.expires_in) {
-    spotifyTokens.access_token = await refreshAccessToken();
+  const { userId } = req.query;
+  if (!userId) {
+    return res.status(400).json({ error: "userId is required" });
   }
 
   try {
-    const spotifyRes = await axios.get(
-      "https://api.spotify.com/v1/me/player/recently-played",
-      {
-        headers: {
-          Authorization: `Bearer ${spotifyTokens.access_token}`,
-        },
-        params: { limit: 50 },
-      }
+    // Query MongoDB for all entries — no Spotify 50-track limit
+    const dbEntries = await ListeningEntry.find(
+      { userId },
+      { date_listened: 1, _id: 0 }
     );
-
-    const entries = spotifyRes.data.items.map(item => ({
-      dateListened: new Date(item.played_at).toISOString().split('T')[0],
-    }));
-
+    const entries = dbEntries.map(e => ({ dateListened: e.date_listened }));
     const streakData = calculateStreak(entries);
     res.json(streakData);
   } catch (err) {
-    console.error(err.response?.data || err.message);
+    console.error(err.message);
     res.status(500).json({ error: "Failed to calculate streak" });
   }
 });

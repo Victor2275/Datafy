@@ -45,13 +45,16 @@ export function calculateStreak(entries) {
   if (!hasEntryToday && !hasEntryYesterday) {
     currentStreak = 0;
   } else {
-    // Calculate current streak
+    // If the most recent entry is yesterday (not today), start counting from yesterday.
+    // Slice off today from sortedDates if it isn't the anchor so we don't double-count.
+    const streakDates = hasEntryToday ? sortedDates : sortedDates.filter(d => d !== todayStr);
+
     currentStreak = 1;
-    for (let i = 0; i < sortedDates.length - 1; i++) {
-      const currentDate = new Date(sortedDates[i]);
-      const nextDate = new Date(sortedDates[i + 1]);
+    for (let i = 0; i < streakDates.length - 1; i++) {
+      const currentDate = new Date(streakDates[i]);
+      const nextDate = new Date(streakDates[i + 1]);
       const diffTime = currentDate - nextDate;
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
       if (diffDays === 1) {
         currentStreak++;
@@ -68,7 +71,7 @@ export function calculateStreak(entries) {
     const currentDate = new Date(sortedDates[i]);
     const prevDate = new Date(sortedDates[i - 1]);
     const diffTime = prevDate - currentDate;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
     if (diffDays === 1) {
       tempStreak++;

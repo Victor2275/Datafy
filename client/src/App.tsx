@@ -3,46 +3,126 @@ import Navbar from './components/Navbar.tsx'
 import AddEntry from './components/AddEntry.tsx'
 import ListeningHistory from './components/ListeningHistory.tsx'
 import type { HistoryEntry } from './components/ListeningHistory'
+import ListeningStreak from './components/ListeningStreak.tsx'
 import './index.css'
 
 type Page = 'dashboard' | 'history' | 'search'
 
 export default function App() {
   const [activePage, setActivePage] = useState<Page>('dashboard')
-  const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null);
-  const [userName, setUserName] = useState<string | null>(null);
-  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
+  const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null)
+  const [userName, setUserName] = useState<string | null>(null)
+  const [userId, setUserId] = useState<string | null>(null)
+  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
   const [loggedIn, setLoggedIn] = useState(() => {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("loggedIn") === "true";
-});
-
-  useEffect(() => {
-  if (!loggedIn) return;
-
-  async function fetchUser() {
-    try {
-      const res = await fetch("/auth/me");
-      const data = await res.json();
-      setUserName(data.display_name);
-      console.log("User name:", data.display_name);
-      } catch (err) {
-      console.error("fetching user failed", err);
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("loggedIn") === "true") {
+      localStorage.setItem("loggedIn", "true")
+      return true
     }
-  }
+    return localStorage.getItem("loggedIn") === "true"
+  })
 
-  fetchUser();
-}, [loggedIn]);
+  // Step 1: fetch Spotify identity on login
+  useEffect(() => {
+    if (!loggedIn) return
+
+    async function fetchUser() {
+      try {
+        const res = await fetch("/auth/me")
+        const data = await res.json()
+        setUserName(data.display_name)
+        setUserId(data.spotify_id)
+      } catch (err) {
+        console.error("fetching user failed", err)
+      }
+    }
+    fetchUser()
+  }, [loggedIn])
+
+  // Step 2: once userId is set, fetch both Spotify recent tracks and MongoDB saved entries
+  useEffect(() => {
+    if (!loggedIn || !userId) return
+
+    async function fetchAllEntries() {
+      setLoading(true)
+      setError(null)
+      try {
+        // Fetch Spotify recent tracks and MongoDB saved entries in parallel
+        const [recentRes, savedRes] = await Promise.all([
+          fetch("/auth/recent"),
+          fetch(`/api/listening-entries?userId=${userId}`)
+        ])
+
+        // Map Spotify recent tracks
+        let spotifyEntries: HistoryEntry[] = []
+        if (recentRes.ok) {
+          const recentData = await recentRes.json()
+          spotifyEntries = recentData.items.map((item: any) => ({
+            id: item.track.id + item.played_at,
+            songTitle: item.track.name,
+            artist: item.track.artists.map((a: any) => a.name).join(", "),
+            genre: item.genre ?? "-",
+            dateListened: new Date(item.played_at).toLocaleDateString("en-CA"),
+            mood: "",
+            rating: 0,
+            notes: ""
+          }))
+        }
+
+        // Map MongoDB saved entries
+        let savedEntries: HistoryEntry[] = []
+        if (savedRes.ok) {
+          const savedData = await savedRes.json()
+          savedEntries = savedData.map((e: any) => ({
+            id: e._id,
+            songTitle: e.song_title,
+            artist: e.artist,
+            genre: e.genre || '',
+            dateListened: e.date_listened?.split('T')[0] ?? '',
+            mood: e.mood || '',
+            rating: e.rating ?? 0,
+            notes: e.notes || '',
+          }))
+        }
+
+        // Merge: saved entries first (they have ratings/moods/notes),
+        // then Spotify entries that aren't already saved
+        const savedTitles = new Set(savedEntries.map(e => e.songTitle + e.dateListened))
+        const newSpotifyEntries = spotifyEntries.filter(
+          e => !savedTitles.has(e.songTitle + e.dateListened)
+        )
+        setHistoryEntries([...savedEntries, ...newSpotifyEntries])
+
+      } catch (err) {
+        setError("Could not load listening history.")
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchAllEntries()
+  }, [loggedIn, userId])
 
   function handleUpdateEntry(updated: HistoryEntry) {
-  setHistoryEntries(prev =>
-    prev.map(entry =>
-      entry.id === updated.id ? updated : entry
-    )
-  );
+  setHistoryEntries(prev => {
+    // First try matching by id (works for subsequent updates where id is already a MongoDB _id)
+    const exactMatch = prev.some(e => e.id === updated.id);
+    if (exactMatch) {
+      return prev.map(e => e.id === updated.id ? updated : e);
+    }
+    return prev.map(e =>
+      e.songTitle === updated.songTitle && e.dateListened === updated.dateListened
+        ? updated
+        : e
+      );
+    });
+    setSelectedEntry(null);
+  }
 
-  setSelectedEntry(null);
-}
 
   return (
     <div className="app">
@@ -56,26 +136,30 @@ export default function App() {
               <p>Your listening stats at a glance</p>
             </div>
             <div className="dashboard-grid">
+              <ListeningStreak loggedIn={loggedIn} userId={userId} />
               {selectedEntry ? (
-              <AddEntry
-                key={selectedEntry.id}
-                selectedEntry={selectedEntry}
-                onUpdateEntry={handleUpdateEntry}
-              />
+                <AddEntry
+                  key={selectedEntry.id}
+                  selectedEntry={selectedEntry}
+                  onUpdateEntry={handleUpdateEntry}
+                  userId={userId}
+                />
               ) : (
-              <div className="select-song">
-                <h2>Select a song to get started.</h2>
-                <div className="no-entries">
-                  <p>Click on a song from the listening history.</p>
+                <div className="select-song">
+                  <h2>Select a song to get started.</h2>
+                  <div className="no-entries">
+                    <p>Click on a song from the listening history.</p>
+                  </div>
                 </div>
-              </div>
               )}
-              <ListeningHistory 
-                loggedIn={loggedIn} 
+              <ListeningHistory
+                loggedIn={loggedIn}
                 entries={historyEntries}
                 setEntries={setHistoryEntries}
                 onSelectEntry={setSelectedEntry}
                 selectedEntry={selectedEntry}
+                loading={loading}
+                error={error}
               />
             </div>
           </div>
@@ -87,12 +171,14 @@ export default function App() {
               <h2>History</h2>
               <p>Browse your past listening sessions</p>
             </div>
-            <ListeningHistory 
-            loggedIn={loggedIn} 
+            <ListeningHistory
+              loggedIn={loggedIn}
               entries={historyEntries}
               setEntries={setHistoryEntries}
+              loading={loading}
+              error={error}
             />
-            </div>
+          </div>
         )}
 
         {activePage === 'search' && (

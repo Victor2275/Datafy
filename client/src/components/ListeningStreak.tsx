@@ -9,9 +9,11 @@ interface StreakData {
 
 interface Props {
   loggedIn: boolean;
+  userId: string | null;
+  lastEntryTimestamp?: number;
 }
 
-export default function ListeningStreak({ loggedIn }: Props) {
+export default function ListeningStreak({ loggedIn, userId, lastEntryTimestamp }: Props) {
   const [streak, setStreak] = useState<StreakData>({
     currentStreak: 0,
     bestStreak: 0,
@@ -20,14 +22,20 @@ export default function ListeningStreak({ loggedIn }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  function formatDate(dateStr: string) {
+    if (!dateStr) return '';
+    const [year, month, day] = dateStr.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString();
+  }
+
   useEffect(() => {
-    if (!loggedIn) return;
+    if (!loggedIn || !userId) return;
 
     async function fetchStreak() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch('/auth/streak');
+        const res = await fetch(`/auth/streak?userId=${encodeURIComponent(userId!)}`);
         if (res.status === 401) {
           setError('Not logged in');
           return;
@@ -46,10 +54,10 @@ export default function ListeningStreak({ loggedIn }: Props) {
     }
 
     fetchStreak();
-    // Refresh every hour
+    // Also refresh every hour in case the user leaves the tab open
     const interval = setInterval(fetchStreak, 3600000);
     return () => clearInterval(interval);
-  }, [loggedIn]);
+  }, [loggedIn, userId, lastEntryTimestamp]); // re-fetch whenever a new entry is saved
 
   if (loading) {
     return <div className="streak-card loading">Loading streak...</div>;
@@ -62,7 +70,7 @@ export default function ListeningStreak({ loggedIn }: Props) {
   return (
     <div className="streak-card">
       <div className="streak-header">
-        <h3>🔥 Listening Streak</h3>
+        <h2>Listening Streak</h2>
       </div>
 
       <div className="streak-content">
@@ -84,7 +92,7 @@ export default function ListeningStreak({ loggedIn }: Props) {
 
         {streak.lastEntryDate && (
           <div className="streak-footer">
-            <p>Last entry: {new Date(streak.lastEntryDate).toLocaleDateString()}</p>
+            <p>Last entry: {formatDate(streak.lastEntryDate!)}</p>
           </div>
         )}
 

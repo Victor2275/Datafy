@@ -1,38 +1,26 @@
 .streak-card {
-  background: linear-gradient(135deg, #1db954 0%, #1ed760 100%);
-  border-radius: 16px;
-  padding: 2rem;
-  box-shadow: 0 8px 24px rgba(29, 185, 84, 0.25);
+  background-color: #1a1a1a;
+  border-radius: 8px;
+  padding: 1.5rem;
+  border: 1px solid #282828;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: inherit;
 }
 
-/* Background animation effect */
+/* Subtle green glow in corner */
 .streak-card::before {
   content: '';
   position: absolute;
-  top: -50%;
-  right: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-  animation: pulse-glow 4s ease-in-out infinite;
+  top: -60px;
+  left: -60px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(29, 185, 84, 0.08) 0%, transparent 70%);
   pointer-events: none;
-}
-
-@keyframes pulse-glow {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.3;
-  }
-  50% {
-    transform: scale(1.1);
-    opacity: 0.6;
-  }
 }
 
 .streak-header {
@@ -40,12 +28,11 @@
   z-index: 1;
 }
 
-.streak-header h3 {
-  font-size: 1.35rem;
-  font-weight: 700;
+.streak-header h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
   color: #ffffff;
   margin: 0;
-  letter-spacing: -0.02em;
 }
 
 .streak-content {
@@ -67,19 +54,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
   padding: 1.25rem;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.3s ease;
+  background-color: #282828;
+  border-radius: 6px;
+  border: 1px solid #404040;
+  transition: border-color 0.2s, transform 0.1s;
 }
 
 .streak-number:hover {
-  background: rgba(255, 255, 255, 0.15);
+  border-color: #1db954;
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
 }
 
 .streak-number.current {
@@ -91,55 +76,43 @@
 }
 
 @keyframes bounce-in {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
 .streak-label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #b3b3b3;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .streak-count {
   font-size: 2.5rem;
-  font-weight: 800;
-  color: #ffffff;
+  font-weight: 700;
+  color: #1db954;
   line-height: 1;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .streak-unit {
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.875rem;
+  color: #b3b3b3;
   font-weight: 500;
 }
 
 .streak-divider {
   width: 1px;
   height: 80px;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0),
-    rgba(255, 255, 255, 0.3),
-    rgba(255, 255, 255, 0)
-  );
+  background: linear-gradient(to bottom, transparent, #404040, transparent);
 }
 
 .streak-footer {
   text-align: center;
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.8);
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.75rem;
+  color: #b3b3b3;
+  padding-top: 0.75rem;
+  border-top: 1px solid #282828;
 }
 
 .streak-footer p {
@@ -148,44 +121,40 @@
 
 .streak-message {
   text-align: center;
-  padding: 1rem;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.75rem 1rem;
+  background-color: rgba(29, 185, 84, 0.08);
+  border-radius: 6px;
+  border: 1px solid rgba(29, 185, 84, 0.2);
   animation: slide-up 0.5s ease-out;
 }
 
 .streak-message p {
   margin: 0;
-  font-weight: 600;
-  color: #ffffff;
-  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1db954;
+  font-size: 0.875rem;
 }
 
 @keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .streak-card.loading,
 .streak-card.error {
-  background: linear-gradient(135deg, #282828 0%, #1a1a1a 100%);
-  color: rgba(255, 255, 255, 0.6);
+  background-color: #1a1a1a;
+  border: 1px solid #282828;
+  color: #b3b3b3;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 240px;
+  min-height: 200px;
+  font-size: 0.875rem;
 }
 
 @media (max-width: 640px) {
   .streak-card {
-    padding: 1.5rem;
+    padding: 1rem;
   }
 
   .streak-main {

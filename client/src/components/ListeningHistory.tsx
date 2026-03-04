@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import './ListeningHistory.css';
 
 export interface HistoryEntry {
@@ -18,51 +18,13 @@ interface Props {
   setEntries: React.Dispatch<React.SetStateAction<HistoryEntry[]>>;
   onSelectEntry?: (entry: HistoryEntry) => void;
   selectedEntry?: HistoryEntry | null;
+  loading?: boolean;
+  error?: string | null;
 }
 
-export default function ListeningHistory({   loggedIn, entries, setEntries, onSelectEntry, selectedEntry }: Props) {
+export default function ListeningHistory({ loggedIn, entries, setEntries, onSelectEntry, selectedEntry, loading, error }: Props) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterMood, setFilterMood] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!loggedIn) return;
-
-    async function getEntries() {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await fetch("/auth/recent");
-        if (res.status === 401) {
-          setError("Not logged in.");
-          return;
-        }
-        if (!res.ok) {
-          setError("Failed to load listening history.");
-          return;
-        }
-        const data = await res.json();
-        const mapped = data.items.map((item: any) => ({
-          id: item.track.id + item.played_at,
-          songTitle: item.track.name,
-          artist: item.track.artists.map((a: any) => a.name).join(", "),
-          genre: item.genre ?? "-",
-          dateListened: new Date(item.played_at).toLocaleDateString("en-CA"),
-          mood: "",
-          rating: 0,
-          notes: ""
-        }));
-        setEntries(mapped);
-      } catch (err) {
-        setError("Could not connect to server.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    getEntries();
-  }, [loggedIn, setEntries]);
 
   const filteredEntries = entries.filter(entry => {
     const matchesSearch =
@@ -71,6 +33,12 @@ export default function ListeningHistory({   loggedIn, entries, setEntries, onSe
     const matchesMood = filterMood === '' || entry.mood === filterMood;
     return matchesSearch && matchesMood;
   });
+
+  function formatDate(dateStr: string) {
+    if (!dateStr) return '';
+    const [year, month, day] = dateStr.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString();
+  }
 
   return (
     <div className="listening-history">
@@ -90,7 +58,6 @@ export default function ListeningHistory({   loggedIn, entries, setEntries, onSe
               onChange={(e) => setSearchTerm(e.target.value)}
               className="search-input"
             />
-
             <select
               value={filterMood}
               onChange={(e) => setFilterMood(e.target.value)}
@@ -119,9 +86,7 @@ export default function ListeningHistory({   loggedIn, entries, setEntries, onSe
               filteredEntries.map(entry => (
                 <div
                   key={entry.id}
-                  className={`entry-card ${
-                    selectedEntry?.id === entry.id ? "selected" : ""
-                  }`}
+                  className={`entry-card ${selectedEntry?.id === entry.id ? "selected" : ""}`}
                   onClick={() => onSelectEntry?.(entry)}
                   style={{ cursor: "pointer" }}
                 >
@@ -141,7 +106,7 @@ export default function ListeningHistory({   loggedIn, entries, setEntries, onSe
                   <div className="entry-details">
                     <span className="detail-badge">{entry.genre}</span>
                     {entry.mood && <span className="detail-badge mood-badge">{entry.mood}</span>}
-                    <span className="date">{new Date(entry.dateListened).toLocaleDateString()}</span>
+                    <span className="date">{formatDate(entry.dateListened)}</span>
                   </div>
 
                   {entry.notes && (

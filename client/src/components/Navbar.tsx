@@ -1,5 +1,5 @@
 import { useState, type JSX } from 'react'
-import { LayoutDashboard, History, Search } from 'lucide-react'
+import { LayoutDashboard, History, Search, LogOut } from 'lucide-react'
 import { SiSpotify } from 'react-icons/si'
 import Login from './Login'
 import './Navbar.css'
@@ -22,6 +22,11 @@ const navItems: { id: Page; label: string; icon: JSX.Element }[] = [
 
 export default function Navbar({ activePage, onNavigate, loggedIn, setLoggedIn, userName }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+
+  function handleLogout() {
+    localStorage.removeItem("loggedIn");
+    setLoggedIn(false);
+  }
 
   return (
     <nav className="navbar">
@@ -49,7 +54,6 @@ export default function Navbar({ activePage, onNavigate, loggedIn, setLoggedIn, 
         </ul>
 
         <div className="navbar-right">
-
           {loggedIn && userName && (
             <span className="welcome-text">
               Welcome, {userName}
@@ -62,6 +66,13 @@ export default function Navbar({ activePage, onNavigate, loggedIn, setLoggedIn, 
             <button className="spotify-badge">
               <SiSpotify size={14} />
               <span>Connected</span>
+            </button>
+          )}
+
+          {loggedIn && (
+            <button className="logout-btn" onClick={handleLogout}>
+              <LogOut size={14} />
+              <span>Logout</span>
             </button>
           )}
         </div>
@@ -88,6 +99,24 @@ export default function Navbar({ activePage, onNavigate, loggedIn, setLoggedIn, 
             {item.label}
           </button>
         ))}
+
+        <div className="mobile-menu-footer">
+          {loggedIn ? (
+            <>
+              {userName && (
+                <span className="mobile-welcome">Welcome, {userName}</span>
+              )}
+              <button className="mobile-nav-link" onClick={() => { handleLogout(); setMenuOpen(false) }}>
+                <LogOut size={16} strokeWidth={1.75} />
+                Logout
+              </button>
+            </>
+          ) : (
+            <div className="mobile-login">
+              <Login loggedIn={loggedIn} setLoggedIn={setLoggedIn} />
+            </div>
+          )}
+        </div>
       </div>
     </nav>
   )
