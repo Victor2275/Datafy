@@ -3,13 +3,14 @@ import Navbar from './components/Navbar.tsx'
 import AddEntry from './components/AddEntry.tsx'
 import ListeningHistory from './components/ListeningHistory.tsx'
 import type { HistoryEntry } from './components/ListeningHistory'
-import ListeningStreak from './components/ListeningStreak.tsx'
 import './index.css'
+import Stats from "./components/Stats"
 
-type Page = 'dashboard' | 'history' | 'search'
+
+type Page = 'listening log' | 'history' | 'stats' | 'search'
 
 export default function App() {
-  const [activePage, setActivePage] = useState<Page>('dashboard')
+  const [activePage, setActivePage] = useState<Page>('listening log')
   const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null)
   const [userName, setUserName] = useState<string | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
@@ -129,14 +130,13 @@ export default function App() {
       <Navbar activePage={activePage} onNavigate={setActivePage} loggedIn={loggedIn} setLoggedIn={setLoggedIn} userName={userName} />
       
       <main className="main-content">
-        {activePage === 'dashboard' && (
+        {activePage === 'listening log' && (
           <div className="page-section">
             <div className="page-heading">
-              <h2>Dashboard</h2>
-              <p>Your listening stats at a glance</p>
+              <h2>Log Entry</h2>
+              <p>Add songs from your listening history and record your mood, rating, and notes.</p>
             </div>
             <div className="dashboard-grid">
-              <ListeningStreak loggedIn={loggedIn} userId={userId} />
               {selectedEntry ? (
                 <AddEntry
                   key={selectedEntry.id}
@@ -178,6 +178,16 @@ export default function App() {
               loading={loading}
               error={error}
             />
+          </div>
+        )}
+
+        {activePage === 'stats' && (
+          <div className="page-section">
+            <div className="page-heading">
+             <h2>Analytics Dashboards</h2>
+             <p>Gain insights and discover trends from your listening habits.</p>
+           </div>
+          <Stats loggedIn={loggedIn} userId={userId} />
           </div>
         )}
 
