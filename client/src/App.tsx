@@ -187,7 +187,10 @@ export default function App() {
              <h2>Analytics Dashboards</h2>
              <p>Gain insights and discover trends from your listening habits.</p>
            </div>
-          <Stats loggedIn={loggedIn} userId={userId} />
+          <Stats 
+            loggedIn={loggedIn} 
+            userId={userId}
+          />
           </div>
         )}
 
