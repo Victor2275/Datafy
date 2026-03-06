@@ -111,7 +111,7 @@ async function refreshAccessToken(){
 async function fetchGenre(accessToken, artistId) {
   const ids = [...new Set(artistId)].filter(Boolean).slice(0, 50); 
   if (ids.length === 0) return {};
-
+try {
   const artistRes = await axios.get(
     `https://api.spotify.com/v1/artists?ids=${ids.join(",")}`,
     { headers: { Authorization: `Bearer ${accessToken}`}}
@@ -119,10 +119,18 @@ async function fetchGenre(accessToken, artistId) {
 
   const map = {}; 
   for (const artist of artistRes.data.artists) {
+    if (!artist) continue;
     map[artist.id] = artist.genres || []; 
   }
 
   return map; 
+} catch (err) {
+  console.error(
+    "Genre fetch failed:",
+    err.response?.data || err.message
+  );
+    return {};
+}
 }
 
 app.get("/auth/recent", async (req, res) => {
