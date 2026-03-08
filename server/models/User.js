@@ -1,15 +1,23 @@
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema({
-  email: {
+  spotifyId: {
     type: String,
     required: true,
     unique: true,
   },
-  password: {
+  displayName: {
     type: String,
-    required: true,
   },
+  email: {
+    type: String,
+  },
+  friends: [{
+    type: String, 
+  }],
+  friendRequests: [{
+    type: String,
+  }],
   createdAt: {
     type: Date,
     default: Date.now,

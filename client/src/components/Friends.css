@@ -1,0 +1,105 @@
+.friends-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  background-color: #1a1a1a;
+  border-radius: 8px;
+  padding: 1.5rem;
+  border: 1px solid #282828;
+}
+
+.friends-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.friends-section h3 {
+  font-size: 1.25rem;
+  color: #ffffff;
+  border-bottom: 1px solid #282828;
+  padding-bottom: 0.5rem;
+}
+
+.friend-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.friend-input {
+  flex: 1;
+  background-color: #282828;
+  border: 1px solid #404040;
+  border-radius: 4px;
+  padding: 0.75rem;
+  color: #ffffff;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.friend-input:focus {
+  outline: none;
+  border-color: #1db954;
+}
+
+.friend-btn {
+  background-color: #1db954;
+  color: #ffffff;
+  border: none;
+  border-radius: 24px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.friend-btn:hover:not(:disabled) {
+  background-color: #1ed760;
+}
+
+.friend-btn:disabled {
+  background-color: #404040;
+  color: #b3b3b3;
+  cursor: not-allowed;
+}
+
+.friend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.friend-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #282828;
+  border: 1px solid #404040;
+  border-radius: 6px;
+  padding: 1rem;
+}
+
+.friend-id {
+  color: #e0e0e0;
+  font-weight: 500;
+}
+
+.empty-state {
+  color: #b3b3b3;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.status-msg {
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+.status-msg.error {
+  color: #ff4d4d;
+}
+
+.status-msg.success {
+  color: #1db954;
+}

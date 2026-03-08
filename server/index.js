@@ -5,19 +5,24 @@ import fs from "fs";
 import axios from "axios";
 import mongoose from "mongoose";
 import listeningEntryRoute from "./routes/listeningEntryRoute.js";
+import userRoute from "./routes/userRoute.js"; 
 import { calculateStreak } from './controllers/streakUtils.js';
 import ListeningEntry from './models/ListeningEntry.js';
+import User from './models/user.js';
 
 dotenv.config();
+
 mongoose.connect(process.env.MONGODB_URI, {
   dbName: "entries",
 })
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.error('MongoDB connection error:', err));
+
 const app = express();
 
 app.use(express.json());
 app.use("/api/listening-entries", listeningEntryRoute);
+app.use("/api/users", userRoute); 
 
 app.use((req, _res, next) => {
   console.log(req.method, req.url);
@@ -101,7 +106,7 @@ async function refreshAccessToken(){
       },
     }
   );
- 
+
   spotifyTokens.access_token = response.data.access_token;
   spotifyTokens.expires_in = Date.now() + response.data.expires_in * 1000;
   console.log("Access token refreshed:", spotifyTokens.access_token);
@@ -111,26 +116,27 @@ async function refreshAccessToken(){
 async function fetchGenre(accessToken, artistId) {
   const ids = [...new Set(artistId)].filter(Boolean).slice(0, 50); 
   if (ids.length === 0) return {};
-try {
-  const artistRes = await axios.get(
-    `https://api.spotify.com/v1/artists?ids=${ids.join(",")}`,
-    { headers: { Authorization: `Bearer ${accessToken}`}}
-  ); 
 
-  const map = {}; 
-  for (const artist of artistRes.data.artists) {
-    if (!artist) continue;
-    map[artist.id] = artist.genres || []; 
-  }
+  try {
+    const artistRes = await axios.get(
+      `https://api.spotify.com/v1/artists?ids=${ids.join(",")}`,
+      { headers: { Authorization: `Bearer ${accessToken}`}}
+    );
 
-  return map; 
-} catch (err) {
-  console.error(
-    "Genre fetch failed:",
-    err.response?.data || err.message
-  );
+    const map = {}; 
+    for (const artist of artistRes.data.artists) {
+      if (!artist) continue;
+      map[artist.id] = artist.genres || []; 
+    }
+
+    return map; 
+  } catch (err) {
+    console.error(
+      "Genre fetch failed:",
+      err.response?.data || err.message
+    );
     return {};
-}
+  }
 }
 
 app.get("/auth/recent", async (req, res) => {
@@ -164,7 +170,7 @@ app.get("/auth/recent", async (req, res) => {
         genres: genres.slice(0, 3), 
       }
     });
-    return res.json({...spotifyRes.data, items: addGenre}); 
+    return res.json({...spotifyRes.data, items: addGenre});
   } catch (err) {
     console.error(err.response?.data || err.message);
     res.status(500).json({ error: "fetching history failed" });
@@ -186,6 +192,18 @@ app.get("/auth/me", async (req, res) => {
             Authorization: `Bearer ${spotifyTokens.access_token}`
           }
         }
+    );
+
+    const userData = {
+      spotifyId: spotifyRes.data.id,
+      displayName: spotifyRes.data.display_name,
+      email: spotifyRes.data.email,
+    };
+
+    await User.findOneAndUpdate(
+      { spotifyId: userData.spotifyId },
+      { $set: userData },
+      { new: true, upsert: true }
     );
 
     res.json({
@@ -210,7 +228,6 @@ app.get("/auth/streak", async (req, res) => {
   }
 
   try {
-    // Query MongoDB for all entries — no Spotify 50-track limit
     const dbEntries = await ListeningEntry.find(
       { userId },
       { date_listened: 1, _id: 0 }

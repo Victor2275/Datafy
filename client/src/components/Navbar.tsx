@@ -1,10 +1,10 @@
 import { useState, type JSX } from 'react'
-import { LayoutDashboard, History, Search, LogOut, BarChart3 } from 'lucide-react'
+import { LayoutDashboard, History, Search, LogOut, BarChart3, Users } from 'lucide-react'
 import { SiSpotify } from 'react-icons/si'
 import Login from './Login'
 import './Navbar.css'
 
-type Page = 'listening log' | 'history' | 'stats' | 'search'
+type Page = 'listening log' | 'history' | 'stats' | 'search' | 'friends'
 
 interface NavbarProps {
   activePage: Page
@@ -19,6 +19,7 @@ const navItems: { id: Page; label: string; icon: JSX.Element }[] = [
   { id: 'history',       label: 'History',       icon: <History         size={16} strokeWidth={1.75} /> },
   { id: 'stats',         label: 'Stats',         icon: <BarChart3       size={16} strokeWidth={1.75} /> },
   { id: 'search',        label: 'Search',        icon: <Search          size={16} strokeWidth={1.75} /> },
+  { id: 'friends',       label: 'Friends',       icon: <Users           size={16} strokeWidth={1.75} /> },
 ]
 
 export default function Navbar({ activePage, onNavigate, loggedIn, setLoggedIn, userName }: NavbarProps) {

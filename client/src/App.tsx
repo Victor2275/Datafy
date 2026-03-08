@@ -5,9 +5,9 @@ import ListeningHistory from './components/ListeningHistory.tsx'
 import type { HistoryEntry } from './components/ListeningHistory'
 import './index.css'
 import Stats from "./components/Stats"
+import Friends from "./components/Friends.tsx"
 
-
-type Page = 'listening log' | 'history' | 'stats' | 'search'
+type Page = 'listening log' | 'history' | 'stats' | 'search' | 'friends'
 
 export default function App() {
   const [activePage, setActivePage] = useState<Page>('listening log')
@@ -155,7 +155,6 @@ export default function App() {
               <ListeningHistory
                 loggedIn={loggedIn}
                 entries={historyEntries}
-                setEntries={setHistoryEntries}
                 onSelectEntry={setSelectedEntry}
                 selectedEntry={selectedEntry}
                 loading={loading}
@@ -174,7 +173,6 @@ export default function App() {
             <ListeningHistory
               loggedIn={loggedIn}
               entries={historyEntries}
-              setEntries={setHistoryEntries}
               loading={loading}
               error={error}
             />
@@ -190,10 +188,10 @@ export default function App() {
           <Stats 
             loggedIn={loggedIn} 
             userId={userId}
-            entries={historyEntries}
+            entries={historyEntries} 
           />
           </div>
-        )}
+        )}  
 
         {activePage === 'search' && (
           <div className="page-section">
@@ -208,6 +206,16 @@ export default function App() {
               </svg>
               <p>Advanced search coming soon</p>
             </div>
+          </div>
+        )}
+
+        {activePage === 'friends' && (
+          <div className="page-section">
+            <div className="page-heading">
+              <h2>Friends</h2>
+              <p>Manage your friend requests and connections.</p>
+            </div>
+            <Friends userId={userId} />
           </div>
         )}
       </main>
