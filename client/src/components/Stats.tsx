@@ -170,24 +170,30 @@ export default function Stats({ loggedIn, entries = [] }: StatsProps) {
       <div className="stats-grid">
 <ListeningStreak loggedIn={loggedIn} entries={entries} />
 
-<div className="stat-card">
-  <h3>Top Artists</h3>
+      <div className="stat-card">
+        <h3>Top Artists</h3>
 
-  <ul className="top-artists-list">
-    {topArtists.map(([artist, count], index) => (
-      <li key={artist} className="artist-row">
-        <span className="artist-name">
-          {index + 1}. {artist}
-        </span>
+        {!loggedIn ? (
+          <p className="no-data">Log in to see top artists.</p>
+        ) : topArtists.length === 0 ? (
+          <p className="no-data">No artist data yet.</p>
+        ) : (
+          <ul className="top-artists-list">
+            {topArtists.map(([artist, count], index) => (
+              <li key={artist} className="artist-row">
+                <span className="artist-name">
+                  {index + 1}. {artist}
+                </span>
 
-        <span className="artist-count">
-          {count} {count === 1 ? "entry" : "entries"}
-        </span>
-      </li>
-    ))}
-  </ul>
+                <span className="artist-count">
+                  {count} {count === 1 ? "entry" : "entries"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
 
-</div>
+      </div>
 
         <div className="stat-card">
           <h3>Genre Distribution</h3>
@@ -196,7 +202,15 @@ export default function Stats({ loggedIn, entries = [] }: StatsProps) {
 
         <div className="stat-card">
           <h3>Mood Over Time</h3>
-          <MoodChart data={moodOverTime} />
+
+          {!loggedIn ? (
+            <p className="no-data">Log in to see mood analytics.</p>
+          ) : moodOverTime.length === 0 ? (
+            <p className="no-data">No mood data yet.</p>
+          ) : (
+            <MoodChart data={moodOverTime} />
+          )}
+
         </div>
 
         <div className="stat-card">
