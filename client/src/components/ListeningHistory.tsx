@@ -15,14 +15,14 @@ export interface HistoryEntry {
 interface Props {
   loggedIn: boolean;
   entries: HistoryEntry[];
-  setEntries: React.Dispatch<React.SetStateAction<HistoryEntry[]>>;
+  //setEntries: React.Dispatch<React.SetStateAction<HistoryEntry[]>>;
   onSelectEntry?: (entry: HistoryEntry) => void;
   selectedEntry?: HistoryEntry | null;
   loading?: boolean;
   error?: string | null;
 }
 
-export default function ListeningHistory({ loggedIn, entries, setEntries, onSelectEntry, selectedEntry, loading, error }: Props) {
+export default function ListeningHistory({ loggedIn, entries, onSelectEntry, selectedEntry, loading, error }: Props) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterMood, setFilterMood] = useState('');
 
