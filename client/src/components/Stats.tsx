@@ -19,7 +19,7 @@ interface StatsProps {
   entries?: HistoryEntry[]
 }
 
-export default function Stats({ loggedIn, userId, entries = [] }: StatsProps) {
+export default function Stats({ loggedIn, entries = [] }: StatsProps) {
   const [timeRange, setTimeRange] = useState("7")
 
   // Filter entries based on selected time range
@@ -168,27 +168,26 @@ export default function Stats({ loggedIn, userId, entries = [] }: StatsProps) {
       </div>
 
       <div className="stats-grid">
+<ListeningStreak loggedIn={loggedIn} entries={entries} />
 
-        <ListeningStreak loggedIn={loggedIn} userId={userId} />
+<div className="stat-card">
+  <h3>Top Artists</h3>
 
-      <div className="stat-card">
-        <h3>Top Artists</h3>
+  <ul className="top-artists-list">
+    {topArtists.map(([artist, count], index) => (
+      <li key={artist} className="artist-row">
+        <span className="artist-name">
+          {index + 1}. {artist}
+        </span>
 
-        <ul className="top-artists-list">
-          {topArtists.map(([artist, count], index) => (
-            <li key={artist} className="artist-row">
-              <span className="artist-name">
-                {index + 1}. {artist}
-              </span>
+        <span className="artist-count">
+          {count} {count === 1 ? "entry" : "entries"}
+        </span>
+      </li>
+    ))}
+  </ul>
 
-              <span className="artist-count">
-                {count} {count === 1 ? "entry" : "entries"}
-              </span>
-            </li>
-          ))}
-        </ul>
-
-      </div>
+</div>
 
         <div className="stat-card">
           <h3>Genre Distribution</h3>
