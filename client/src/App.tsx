@@ -190,6 +190,7 @@ export default function App() {
           <Stats 
             loggedIn={loggedIn} 
             userId={userId}
+            entries={historyEntries}
           />
           </div>
         )}

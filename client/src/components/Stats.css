@@ -9,9 +9,27 @@
 }
 
 .stat-card {
-  background: #1e1e1e;
-  padding: 20px;
-  border-radius: 12px;
+  background-color: #1a1a1a;
+  border-radius: 8px;
+  padding: 1.5rem;
+  border: 1px solid #282828;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  left: -60px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(29, 185, 84, 0.08) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 .stat-card h3 {
@@ -47,4 +65,25 @@
 .time-range-select:focus {
   outline: none;
   border-color: #1db954;
+}
+
+.top-artists-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+}
+
+.artist-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 1.2rem;
+}
+
+.artist-name {
+  font-weight: 500;
+}
+
+.artist-count {
+  color: rgba(255,255,255,0.45);
 }
