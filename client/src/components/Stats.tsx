@@ -2,6 +2,16 @@ import { useState } from "react"
 import "./Stats.css"
 import ListeningStreak from "./ListeningStreak"
 import type { HistoryEntry } from "./ListeningHistory"
+import MoodChart from "./MoodChart"
+
+const moodScale: Record<string, number> = {
+  happy: 6,
+  energetic: 5,
+  focused: 4,
+  calm: 3,
+  nostalgic: 2,
+  sad: 1
+}
 
 interface StatsProps {
   loggedIn: boolean
@@ -21,32 +31,56 @@ export default function Stats({ loggedIn, userId, entries }: StatsProps) {
       </div>
     </div>
   )}
-
-  // if user has no entries yet
-  if (entries.length === 0) {
-  return (
-    <div className="select-song">
-      <div className="no-entries">
-        <p>No listening data yet. Start logging songs to see your analytics.</p>
-      </div>
-    </div>
-  )}
   
   // filter out the user entries
   const savedEntries = entries.filter(
     e => e.rating !== 0 || e.mood !== "" || e.notes !== ""
   )
-
-  const artistCounts: Record<string, number> = {}
   
+  // analytics calculations
+
+  // top artists
+  const artistCounts: Record<string, number> = {}
+
   savedEntries.forEach(entry => {
     const artist = entry.artist
     artistCounts[artist] = (artistCounts[artist] || 0) + 1
   })
 
-  const topArtists = Object.entries(artistCounts)
-  .sort((a, b) => b[1] - a[1])
-  .slice(0, 5)
+  const topArtistsRaw = Object.entries(artistCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+
+  const topArtists: [string, number][] = Array.from({ length: 5 }, (_, i) => {
+    if (topArtistsRaw[i]) {
+      return topArtistsRaw[i] as [string, number]
+    }
+    return ["—", 0]
+  })
+
+  // mood over time (using average mood per day)
+  const moodByDay: Record<string, number[]> = {}
+
+  savedEntries.filter(e => e.mood).forEach(e => {
+    const day = e.dateListened
+
+    if (!moodByDay[day]) {
+      moodByDay[day] = []
+    }
+
+    moodByDay[day].push(moodScale[e.mood])
+  })
+
+  const moodOverTime = Object.entries(moodByDay)
+    .map(([date, moods]) => {
+      const sum = moods.reduce((a, b) => a + b, 0)
+
+      return {
+        date,
+        moodValue: Number((sum / moods.length).toFixed(2))
+      }
+    })
+    .sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
   return (
     <>
@@ -72,7 +106,7 @@ export default function Stats({ loggedIn, userId, entries }: StatsProps) {
 
     <ul className="top-artists-list">
       {topArtists.map(([artist, count], index) => (
-        <li key={artist} className="artist-row">
+        <li key={index} className="artist-row">
           <span className="artist-name">
             {index + 1}. {artist}
           </span>
@@ -90,8 +124,9 @@ export default function Stats({ loggedIn, userId, entries }: StatsProps) {
     <h3>Genre Distribution</h3>
   </div>
 
-  <div className="stat-card">
-    <h3>Mood Distribution</h3>
+    <div className="stat-card">
+      <h3>Mood Over Time</h3>
+      <MoodChart data={moodOverTime} />
   </div>
 
   <div className="stat-card">

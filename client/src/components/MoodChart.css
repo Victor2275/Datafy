@@ -1,0 +1,51 @@
+.recharts-responsive-container {
+  margin-top: 0.75rem;
+}
+
+.recharts-tooltip-wrapper {
+  font-family: "DM Sans", sans-serif;
+}
+
+.recharts-default-tooltip {
+  background: rgba(18, 18, 18, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  padding: 8px 10px !important;
+  color: #ffffff !important;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: rgba(255, 255, 255, 0.5);
+  font-size: 16px;
+  font-family: "DM Sans", sans-serif;
+}
+
+.recharts-cartesian-grid line {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+
+.recharts-line path {
+  stroke-linecap: round;
+}
+
+.recharts-cartesian-axis-tick text {
+  fill: #e5e7eb !important;   /* brighter text */
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.recharts-cartesian-axis-line {
+  stroke: rgba(255,255,255,0.25);
+}
+
+.recharts-cartesian-axis-tick-line {
+  stroke: rgba(255,255,255,0.25);
+}
+
+.recharts-text {
+  fill: #e5e7eb !important;
+}
+
+.recharts-tooltip-wrapper {
+  font-size: 14px;
+}

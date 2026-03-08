@@ -80,6 +80,10 @@
   font-size: 1.2rem;
 }
 
+.artist-name:has(:contains("—")) {
+  opacity: 0.5;
+}
+
 .artist-name {
   font-weight: 500;
 }
