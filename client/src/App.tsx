@@ -17,6 +17,11 @@ export default function App() {
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
+
+  const handleRefresh = () => {
+    setRefreshTrigger(prev => prev + 1)
+  }
 
   const [loggedIn, setLoggedIn] = useState(() => {
     const params = new URLSearchParams(window.location.search)
@@ -44,7 +49,6 @@ export default function App() {
     fetchUser()
   }, [loggedIn])
 
-  // Step 2: once userId is set, fetch both Spotify recent tracks and MongoDB saved entries
   useEffect(() => {
     if (!loggedIn || !userId) return
 
@@ -58,8 +62,7 @@ export default function App() {
           fetch(`/api/listening-entries?userId=${userId}`)
         ])
 
-        // Map Spotify recent tracks
-        let spotifyEntries: HistoryEntry[] = []
+let spotifyEntries: HistoryEntry[] = []
         if (recentRes.ok) {
           const recentData = await recentRes.json()
           spotifyEntries = recentData.items.map((item: any) => ({
@@ -68,6 +71,7 @@ export default function App() {
             artist: item.track.artists.map((a: any) => a.name).join(", "),
             genre: item.genre ?? "-",
             dateListened: new Date(item.played_at).toLocaleDateString("en-CA"),
+            timestamp: new Date(item.played_at).getTime(),
             mood: "",
             rating: 0,
             notes: ""
@@ -84,20 +88,22 @@ export default function App() {
             artist: e.artist,
             genre: e.genre || '',
             dateListened: e.date_listened?.split('T')[0] ?? '',
+            timestamp: new Date(e.date_listened).getTime(), 
             mood: e.mood || '',
             rating: e.rating ?? 0,
             notes: e.notes || '',
           }))
         }
 
-        // Merge: saved entries first (they have ratings/moods/notes),
-        // then Spotify entries that aren't already saved
         const savedTitles = new Set(savedEntries.map(e => e.songTitle + e.dateListened))
         const newSpotifyEntries = spotifyEntries.filter(
           e => !savedTitles.has(e.songTitle + e.dateListened)
         )
-        setHistoryEntries([...savedEntries, ...newSpotifyEntries])
-
+        
+        const combinedEntries = [...savedEntries, ...newSpotifyEntries];
+        combinedEntries.sort((a, b) => b.timestamp - a.timestamp);
+        
+        setHistoryEntries(combinedEntries);
       } catch (err) {
         setError("Could not load listening history.")
       } finally {
@@ -106,24 +112,23 @@ export default function App() {
     }
 
     fetchAllEntries()
-  }, [loggedIn, userId])
+  }, [loggedIn, userId, refreshTrigger])
 
   function handleUpdateEntry(updated: HistoryEntry) {
-  setHistoryEntries(prev => {
-    // First try matching by id (works for subsequent updates where id is already a MongoDB _id)
-    const exactMatch = prev.some(e => e.id === updated.id);
-    if (exactMatch) {
-      return prev.map(e => e.id === updated.id ? updated : e);
-    }
-    return prev.map(e =>
-      e.songTitle === updated.songTitle && e.dateListened === updated.dateListened
-        ? updated
-        : e
+    setHistoryEntries(prev => {
+      // First try matching by id (works for subsequent updates where id is already a MongoDB _id)
+      const exactMatch = prev.some(e => e.id === updated.id);
+      if (exactMatch) {
+        return prev.map(e => e.id === updated.id ? updated : e);
+      }
+      return prev.map(e =>
+        e.songTitle === updated.songTitle && e.dateListened === updated.dateListened
+          ? updated
+          : e
       );
     });
     setSelectedEntry(null);
   }
-
 
   return (
     <div className="app">
@@ -159,6 +164,7 @@ export default function App() {
                 selectedEntry={selectedEntry}
                 loading={loading}
                 error={error}
+                onRefresh={handleRefresh}
               />
             </div>
           </div>
@@ -175,6 +181,7 @@ export default function App() {
               entries={historyEntries}
               loading={loading}
               error={error}
+              onRefresh={handleRefresh}
             />
           </div>
         )}
@@ -188,10 +195,10 @@ export default function App() {
           <Stats 
             loggedIn={loggedIn} 
             userId={userId}
-            entries={historyEntries} 
+            entries={historyEntries}
           />
           </div>
-        )}  
+        )}
 
         {activePage === 'search' && (
           <div className="page-section">

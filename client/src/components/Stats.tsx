@@ -109,7 +109,7 @@ export default function Stats({ loggedIn, userId, entries = [] }: StatsProps) {
       </div>   
 
       <div className="stats-grid">
-        <ListeningStreak loggedIn={loggedIn} userId={userId} />
+        <ListeningStreak loggedIn={loggedIn} entries={entries} />
 
         <div className="stat-card">
           <h3>Top Artists</h3>
