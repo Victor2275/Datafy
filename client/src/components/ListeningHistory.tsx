@@ -29,8 +29,15 @@ export default function ListeningHistory({ loggedIn, entries, onSelectEntry, sel
     return (
       <div className="listening-history">
         <h2>Listening History</h2>
-        <div className="no-entries">
+        <div className="no-entries" style={{ flexDirection: 'column', gap: '0.5rem' }}>
           <p>Please log in to view your listening history.</p>
+          
+          {/* NEW: Display the developer access error when logged out */}
+          {error && (
+            <p className="error-text" style={{ textAlign: 'center', marginTop: '0.5rem', maxWidth: '80%' }}>
+              {error}
+            </p>
+          )}
         </div>
       </div>
     );

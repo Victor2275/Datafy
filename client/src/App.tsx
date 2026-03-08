@@ -32,18 +32,30 @@ export default function App() {
     return localStorage.getItem("loggedIn") === "true"
   })
 
-  // Step 1: fetch Spotify identity on login
-  useEffect(() => {
+useEffect(() => {
     if (!loggedIn) return
 
     async function fetchUser() {
       try {
         const res = await fetch("/auth/me")
+        
+        if (!res.ok) {
+          throw new Error("Spotify authentication failed.")
+        }
+        
         const data = await res.json()
         setUserName(data.display_name)
         setUserId(data.spotify_id)
+        setError(null)
+        
       } catch (err) {
         console.error("fetching user failed", err)
+        setLoggedIn(false)
+        setUserId(null)
+        setUserName(null)
+        localStorage.removeItem("loggedIn")
+        
+        setError("Spotify connection failed. Make sure your Spotify email is added to the Developer Dashboard whitelist.")
       }
     }
     fetchUser()
