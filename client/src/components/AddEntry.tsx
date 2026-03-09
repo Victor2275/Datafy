@@ -16,10 +16,10 @@ const emptyEntry: HistoryEntry = {
   dateListened: new Date().toISOString().split('T')[0],
   mood: '',
   rating: 0,
-  notes: ''
+  notes: '',
+  timestamp: 0
 };
 
-// MongoDB _id is a 24-character hex string
 function isMongoId(id: string) {
   return /^[a-f0-9]{24}$/i.test(id);
 }
@@ -55,14 +55,12 @@ export default function AddEntry({ selectedEntry, onUpdateEntry, userId }: AddEn
     try {
       let res;
       if (isMongoId(entry.id)) {
-        // Already saved in MongoDB — update it
         res = await fetch(`/api/listening-entries/${entry.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         });
       } else {
-        // New entry from Spotify — create it
         res = await fetch('/api/listening-entries', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -77,7 +75,6 @@ export default function AddEntry({ selectedEntry, onUpdateEntry, userId }: AddEn
 
       const data = await res.json();
 
-      // Use the returned MongoDB _id so future edits also go to PUT
       const savedEntry: HistoryEntry = {
         ...entry,
         id: data.entry._id ?? entry.id,
