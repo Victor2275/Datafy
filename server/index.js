@@ -170,6 +170,9 @@ app.get("/auth/recent", async (req, res) => {
         headers: {
           Authorization: `Bearer ${spotifyTokens.access_token}`,
         },
+        params: {
+          limit: 50,
+        }
       }
     );
 
@@ -219,6 +222,7 @@ app.get("/auth/me", async (req, res) => {
       spotifyId: spotifyRes.data.id,
       displayName: spotifyRes.data.display_name,
       email: spotifyRes.data.email,
+      image: spotifyRes.data.images?.[0]?.url || null
     };
 
     await User.findOneAndUpdate(

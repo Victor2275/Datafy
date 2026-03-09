@@ -103,3 +103,157 @@
 .status-msg.success {
   color: #1db954;
 }
+
+.clickable {
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.clickable:hover {
+  background-color: #181818;
+}
+
+.friend-card-wrapper {
+  margin-bottom: 10px;
+}
+
+.friend-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background-color: #1a1a1a;
+  border: 1px solid #282828;
+}
+
+.dropdown-arrow {
+  font-size: 12px;
+  color: #b3b3b3;
+  opacity: 0.85;
+}
+
+.friend-dropdown {
+  margin-top: 8px;
+  background-color: #1a1a1a;
+  border: 1px solid #282828;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.friend-ratings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rating-card {
+  background-color: #282828;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 1rem;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.rating-card:hover {
+  background-color: #333333;
+  transform: translateY(-1px);
+}
+
+.rating-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.rating-song-title {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.rating-date {
+  color: #888888;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.rating-details {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rating-artist {
+  color: #b3b3b3;
+  font-size: 0.85rem;
+}
+
+.rating-genre {
+  color: #1db954;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.rating-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.rating-notes {
+  margin: 0.1rem 0 0;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #d1d5db;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rating-badge {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: capitalize;
+  letter-spacing: 0.02em;
+}
+
+.rating-badge.score {
+  background-color: rgba(29, 185, 84, 0.1);
+  color: #1db954;
+  border: 1px solid rgba(29, 185, 84, 0.2);
+}
+
+.rating-badge.mood {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #e0e0e0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.friend-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.friend-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.friend-name {
+  font-weight: 600; 
+}

@@ -23,6 +23,10 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  image: {
+    type: String,
+    default: null,
+  }
 });
 
 export default mongoose.model("User", userSchema);
