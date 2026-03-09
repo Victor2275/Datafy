@@ -29,8 +29,15 @@ export default function ListeningHistory({ loggedIn, entries, onSelectEntry, sel
     return (
       <div className="listening-history">
         <h2>Listening History</h2>
-        <div className="no-entries">
+        <div className="no-entries" style={{ flexDirection: 'column', gap: '0.5rem' }}>
           <p>Please log in to view your listening history.</p>
+          
+          {/* NEW: Display the developer access error when logged out */}
+          {error && (
+            <p className="error-text" style={{ textAlign: 'center', marginTop: '0.5rem', maxWidth: '80%' }}>
+              {error}
+            </p>
+          )}
         </div>
       </div>
     );
@@ -81,13 +88,15 @@ export default function ListeningHistory({ loggedIn, entries, onSelectEntry, sel
                 <span className="artist">{entry.artist}</span>
                 <span className="genre">{entry.genre}</span>
               </div>
-              
-              
-              {entry.rating > 0 && (
+              {(entry.rating > 0 || entry.mood) && (
                 <div className="saved-badges">
-                  <span className="badge rating">★ {entry.rating}/10</span>
+                  {entry.rating > 0 && <span className="badge rating">★ {entry.rating}/10</span>}
                   {entry.mood && <span className="badge mood">{entry.mood}</span>}
                 </div>
+              )}
+
+              {entry.notes?.trim() && (
+                <p className="entry-notes">{entry.notes}</p>
               )}
             </div>
           ))}

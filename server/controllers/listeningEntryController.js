@@ -38,8 +38,17 @@ export async function updateEntry(req, res) {
 // GET - retrieves entries with optional filters
 export async function getEntries(req, res) {
   try {
-    const { userId, mood, genre, minRating, maxRating, startDate, endDate } = req.query;
+    const { userId, mood, genre, minRating, maxRating, startDate, endDate, search } = req.query;
     const filter = { userId };
+    if (search) {
+      const regex = new RegExp(search, "i");
+      filter.$or = [
+        { song_title: regex },
+        { artist: regex },
+        { notes: regex },
+        { genre: regex },
+      ];
+    }
     if (mood) filter.mood = mood;
     if (genre) filter.genre = genre;
     if (minRating || maxRating) {

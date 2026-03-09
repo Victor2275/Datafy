@@ -8,7 +8,7 @@ import listeningEntryRoute from "./routes/listeningEntryRoute.js";
 import userRoute from "./routes/userRoute.js"; 
 import { calculateStreak } from './controllers/streakUtils.js';
 import ListeningEntry from './models/ListeningEntry.js';
-import User from './models/user.js';
+import User from './models/User.js';
 
 dotenv.config();
 
@@ -113,8 +113,8 @@ async function refreshAccessToken(){
   return spotifyTokens.access_token;
 }
 
-async function fetchGenre(accessToken, artistId) {
-  const ids = [...new Set(artistId)].filter(Boolean).slice(0, 50); 
+async function fetchGenre(accessToken, artistIds) {
+  const ids = [...new Set(artistIds)].filter(Boolean).slice(0, 50);
   if (ids.length === 0) return {};
 
   try {
@@ -139,6 +139,21 @@ async function fetchGenre(accessToken, artistId) {
   }
 }
 
+function rankTrackGenres(trackArtistIds, genreMap) {
+  const counts = new Map();
+
+  for (const artistId of trackArtistIds) {
+    const genres = genreMap[artistId] || [];
+    for (const genre of genres) {
+      counts.set(genre, (counts.get(genre) || 0) + 1);
+    }
+  }
+
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([genre]) => genre);
+}
+
 app.get("/auth/recent", async (req, res) => {
   if (!spotifyTokens?.access_token) {
     return res.status(401).json({ error: "Log in" });
@@ -155,19 +170,28 @@ app.get("/auth/recent", async (req, res) => {
         headers: {
           Authorization: `Bearer ${spotifyTokens.access_token}`,
         },
+        params: {
+          limit: 50,
+        }
       }
     );
 
-    const items = spotifyRes.data.items || []; 
-    const artistIds = items.map((it) => it?.track?.artists?.[0]?.id).filter(Boolean); 
-    const genreMap = await fetchGenre(spotifyTokens.access_token, artistIds); 
+    const items = spotifyRes.data.items || [];
+    const artistIds = items
+      .flatMap((it) => (it?.track?.artists || []).map((artist) => artist?.id))
+      .filter(Boolean);
+    const genreMap = await fetchGenre(spotifyTokens.access_token, artistIds);
+
     const addGenre = items.map((it) => {
-      const first = it?.track?.artists?.[0]?.id; 
-      const genres = (first && genreMap[first]) || []; 
+      const trackArtistIds = (it?.track?.artists || [])
+        .map((artist) => artist?.id)
+        .filter(Boolean);
+      const genres = rankTrackGenres(trackArtistIds, genreMap);
+
       return {
         ...it,
         genre: genres[0] || "-",
-        genres: genres.slice(0, 3), 
+        genres: genres.slice(0, 3),
       }
     });
     return res.json({...spotifyRes.data, items: addGenre});
@@ -198,12 +222,13 @@ app.get("/auth/me", async (req, res) => {
       spotifyId: spotifyRes.data.id,
       displayName: spotifyRes.data.display_name,
       email: spotifyRes.data.email,
+      image: spotifyRes.data.images?.[0]?.url || null
     };
 
     await User.findOneAndUpdate(
       { spotifyId: userData.spotifyId },
       { $set: userData },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
 
     res.json({

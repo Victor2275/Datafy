@@ -76,3 +76,20 @@
   color: #ffffff;
   font-weight: 600;
 }
+
+.streak-insight {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: linear-gradient(135deg, rgba(29, 185, 84, 0.08), rgba(29, 185, 84, 0.02));
+  border: 1px solid rgba(29, 185, 84, 0.15);
+  border-radius: 6px;
+}
+
+.streak-insight p {
+  margin: 0;
+  color: #e5e7eb;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  font-style: italic;
+  text-align: center;
+}

@@ -5,6 +5,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
+    sparse: true,
   },
   displayName: {
     type: String,
@@ -22,6 +23,10 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  image: {
+    type: String,
+    default: null,
+  }
 });
 
 export default mongoose.model("User", userSchema);

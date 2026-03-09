@@ -10,6 +10,13 @@ import Search from "./components/Search.tsx"
 
 type Page = 'listening log' | 'history' | 'stats' | 'search' | 'friends'
 
+function normalizeGenre(rawGenre: unknown): string {
+  if (typeof rawGenre !== "string") return "-"
+  const value = rawGenre.trim()
+  if (!value || value === "-" || value.toLowerCase() === "unknown") return "-"
+  return value
+}
+
 export default function App() {
   const [activePage, setActivePage] = useState<Page>('listening log')
   const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null)
@@ -33,18 +40,30 @@ export default function App() {
     return localStorage.getItem("loggedIn") === "true"
   })
 
-  // Step 1: fetch Spotify identity on login
-  useEffect(() => {
+useEffect(() => {
     if (!loggedIn) return
 
     async function fetchUser() {
       try {
         const res = await fetch("/auth/me")
+        
+        if (!res.ok) {
+          throw new Error("Spotify authentication failed.")
+        }
+        
         const data = await res.json()
         setUserName(data.display_name)
         setUserId(data.spotify_id)
+        setError(null)
+        
       } catch (err) {
         console.error("fetching user failed", err)
+        setLoggedIn(false)
+        setUserId(null)
+        setUserName(null)
+        localStorage.removeItem("loggedIn")
+        
+        setError("Spotify connection failed. Make sure your Spotify email is added to the Developer Dashboard whitelist.")
       }
     }
     fetchUser()
@@ -70,7 +89,7 @@ let spotifyEntries: HistoryEntry[] = []
             id: item.track.id + item.played_at,
             songTitle: item.track.name,
             artist: item.track.artists.map((a: any) => a.name).join(", "),
-            genre: item.genre ?? "-",
+            genre: normalizeGenre(item.genre),
             dateListened: new Date(item.played_at).toLocaleDateString("en-CA"),
             timestamp: new Date(item.played_at).getTime(),
             mood: "",
@@ -87,7 +106,7 @@ let spotifyEntries: HistoryEntry[] = []
             id: e._id,
             songTitle: e.song_title,
             artist: e.artist,
-            genre: e.genre || '',
+            genre: normalizeGenre(e.genre),
             dateListened: e.date_listened?.split('T')[0] ?? '',
             timestamp: new Date(e.date_listened).getTime(), 
             mood: e.mood || '',
@@ -208,7 +227,7 @@ let spotifyEntries: HistoryEntry[] = []
               <p>Filter and explore your listening data</p>
             </div>
             <Search loggedIn={loggedIn} userId={userId} />
-            </div>
+
           </div>
         )}
 
