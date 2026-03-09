@@ -227,6 +227,7 @@ let spotifyEntries: HistoryEntry[] = []
               <p>Filter and explore your listening data</p>
             </div>
             <Search loggedIn={loggedIn} userId={userId} />
+
           </div>
         )}
 

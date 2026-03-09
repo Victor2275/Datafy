@@ -1,3 +1,4 @@
+
 import { useState, useCallback, useEffect } from "react"
 import "./Search.css"
 import type { HistoryEntry } from "./ListeningHistory"
@@ -208,3 +209,4 @@ export default function Search({ loggedIn, userId }: SearchProps) {
     </div>
   )
 }
+
