@@ -6,6 +6,7 @@ import type { HistoryEntry } from './components/ListeningHistory'
 import './index.css'
 import Stats from "./components/Stats"
 import Friends from "./components/Friends.tsx"
+import Search from "./components/Search.tsx"
 
 type Page = 'listening log' | 'history' | 'stats' | 'search' | 'friends'
 
@@ -206,12 +207,7 @@ let spotifyEntries: HistoryEntry[] = []
               <h2>Search</h2>
               <p>Filter and explore your listening data</p>
             </div>
-            <div className="placeholder-panel">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="7" />
-                <line x1="16.5" y1="16.5" x2="22" y2="22" />
-              </svg>
-              <p>Advanced search coming soon</p>
+            <Search loggedIn={loggedIn} userId={userId} />
             </div>
           </div>
         )}
