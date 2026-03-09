@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import './ListeningHistory.css';
 
@@ -24,6 +25,8 @@ interface Props {
 }
 
 export default function ListeningHistory({ loggedIn, entries, onSelectEntry, selectedEntry, loading, error, onRefresh }: Props) {
+  // NEW: State to track the active filter
+  const [filter, setFilter] = useState<'all' | 'rated'>('all');
   
   if (!loggedIn) {
     return (
@@ -31,8 +34,6 @@ export default function ListeningHistory({ loggedIn, entries, onSelectEntry, sel
         <h2>Listening History</h2>
         <div className="no-entries" style={{ flexDirection: 'column', gap: '0.5rem' }}>
           <p>Please log in to view your listening history.</p>
-          
-          {/* NEW: Display the developer access error when logged out */}
           {error && (
             <p className="error-text" style={{ textAlign: 'center', marginTop: '0.5rem', maxWidth: '80%' }}>
               {error}
@@ -43,20 +44,46 @@ export default function ListeningHistory({ loggedIn, entries, onSelectEntry, sel
     );
   }
 
+  // NEW: Filter the entries based on the selected pill
+  const filteredEntries = filter === 'rated' 
+    ? entries.filter(e => e.rating > 0) 
+    : entries;
+
   return (
     <div className="listening-history">
       <div className="history-header-row">
         <h2>Listening History</h2>
-        {loggedIn && onRefresh && (
-          <button 
-            className="refresh-btn" 
-            onClick={onRefresh} 
-            disabled={loading}
-            title="Fetch latest Spotify tracks"
-          >
-            <RefreshCw size={16} className={loading ? "spinning" : ""} />
-            Refresh
-          </button>
+        
+        {loggedIn && (
+          <div className="history-actions">
+            {/* NEW: Filter Pills */}
+            <div className="filter-group">
+              <button 
+                className={`filter-pill ${filter === 'all' ? 'active' : ''}`}
+                onClick={() => setFilter('all')}
+              >
+                All
+              </button>
+              <button 
+                className={`filter-pill ${filter === 'rated' ? 'active' : ''}`}
+                onClick={() => setFilter('rated')}
+              >
+                Rated
+              </button>
+            </div>
+
+            {onRefresh && (
+              <button 
+                className="refresh-btn" 
+                onClick={onRefresh} 
+                disabled={loading}
+                title="Fetch latest Spotify tracks"
+              >
+                <RefreshCw size={16} className={loading ? "spinning" : ""} />
+                {/* Removed the word "Refresh" to save space next to the pills */}
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -68,13 +95,18 @@ export default function ListeningHistory({ loggedIn, entries, onSelectEntry, sel
         <div className="no-entries">
           <p className="error-text">{error}</p>
         </div>
-      ) : entries.length === 0 ? (
+      ) : filteredEntries.length === 0 ? (
         <div className="no-entries">
-          <p>No listening history found.</p>
+          {filter === 'rated' ? (
+            <p>You haven't rated any songs yet.</p>
+          ) : (
+            <p>No listening history found.</p>
+          )}
         </div>
       ) : (
         <div className="history-list">
-          {entries.map((entry) => (
+          {/* MAP OVER filteredEntries INSTEAD OF entries */}
+          {filteredEntries.map((entry) => (
             <div 
               key={entry.id} 
               className={`history-item ${selectedEntry?.id === entry.id ? 'selected' : ''}`}

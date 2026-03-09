@@ -200,3 +200,42 @@
 .error-text {
   color: #ff4d4d;
 }
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.filter-group {
+  display: flex;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.filter-pill {
+  background: transparent;
+  border: none;
+  color: #b3b3b3;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 0.02em;
+}
+
+.filter-pill:hover:not(.active) {
+  color: #ffffff;
+}
+
+.filter-pill.active {
+  background-color: #282828;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  border: 1px solid #404040;
+}
