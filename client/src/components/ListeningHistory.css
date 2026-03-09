@@ -154,6 +154,17 @@
   margin-top: 0.25rem;
 }
 
+.entry-notes {
+  margin: 0.1rem 0 0;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #d1d5db;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .badge {
   font-size: 0.7rem;
   padding: 0.2rem 0.5rem;

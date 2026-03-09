@@ -88,13 +88,15 @@ export default function ListeningHistory({ loggedIn, entries, onSelectEntry, sel
                 <span className="artist">{entry.artist}</span>
                 <span className="genre">{entry.genre}</span>
               </div>
-              
-              
-              {entry.rating > 0 && (
+              {(entry.rating > 0 || entry.mood) && (
                 <div className="saved-badges">
-                  <span className="badge rating">★ {entry.rating}/10</span>
+                  {entry.rating > 0 && <span className="badge rating">★ {entry.rating}/10</span>}
                   {entry.mood && <span className="badge mood">{entry.mood}</span>}
                 </div>
+              )}
+
+              {entry.notes?.trim() && (
+                <p className="entry-notes">{entry.notes}</p>
               )}
             </div>
           ))}

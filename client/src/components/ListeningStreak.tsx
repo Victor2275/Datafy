@@ -79,6 +79,78 @@ export default function ListeningStreak({ loggedIn, entries }: Props) {
     return { currentStreak: current, longestStreak: longest };
   }, [entries]);
 
+  const insight = useMemo(() => {
+    if (!entries || entries.length === 0) return null;
+
+    // Top artist
+    const artistCounts: Record<string, number> = {};
+    entries.forEach(e => {
+      e.artist.split(",").forEach(a => {
+        const name = a.trim();
+        if (name && name !== "-") artistCounts[name] = (artistCounts[name] || 0) + 1;
+      });
+    });
+    const topArtist = Object.entries(artistCounts).sort((a, b) => b[1] - a[1])[0];
+
+    // Dominant mood
+    const moodCounts: Record<string, number> = {};
+    entries.forEach(e => {
+      if (e.mood) moodCounts[e.mood] = (moodCounts[e.mood] || 0) + 1;
+    });
+    const topMood = Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0];
+
+    // Top genre
+    const genreCounts: Record<string, number> = {};
+    entries.forEach(e => {
+      if (e.genre && e.genre !== "-") genreCounts[e.genre] = (genreCounts[e.genre] || 0) + 1;
+    });
+    const topGenre = Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0];
+
+    const total = entries.length;
+    const messages: string[] = [];
+
+    if (currentStreak >= 7) {
+      messages.push(`${currentStreak} days strong 🔥 You're unstoppable — keep the music flowing.`);
+    } else if (currentStreak >= 3) {
+      messages.push(`${currentStreak}-day streak and climbing. The rhythm's building — don't break the chain! 🎵`);
+    }
+
+    if (topArtist && topArtist[1] >= 3) {
+      messages.push(`You've logged ${topArtist[0]} ${topArtist[1]} times — looks like they're your soundtrack right now. 🎧`);
+    }
+
+    if (topMood) {
+      const moodMessages: Record<string, string> = {
+        happy: "Your vibe has been pure joy lately — keep chasing that feeling. ☀️",
+        energetic: "High energy is your default mode. Channel that power! ⚡",
+        focused: "Locked in and dialed up — your focus playlist is working. 🎯",
+        calm: "You've been finding your peace through music. Breathe it in. 🌿",
+        nostalgic: "Taking trips down memory lane — every song tells a story. 💭",
+        sad: "Music heals. You're processing and that takes strength. 💙",
+      };
+      const msg = moodMessages[topMood[0].toLowerCase()];
+      if (msg) messages.push(msg);
+    }
+
+    if (topGenre && topGenre[1] >= 3) {
+      messages.push(`${topGenre[0]} is clearly your world right now — ${topGenre[1]} entries deep. 🎶`);
+    }
+
+    if (total >= 50) {
+      messages.push(`${total} songs logged. You're building an incredible music journal — keep it going! 📚`);
+    } else if (total >= 20) {
+      messages.push(`${total} entries in and your taste is taking shape. The story's getting good. ✨`);
+    }
+
+    if (messages.length === 0) {
+      messages.push("Every song you log tells a story. Keep building yours. 🎵");
+    }
+
+    // Pick a stable-ish daily rotation from the pool
+    const dayIndex = new Date().getDate() % messages.length;
+    return messages[dayIndex];
+  }, [entries, currentStreak]);
+
   if (!loggedIn) return null;
 
   return (
@@ -109,6 +181,12 @@ export default function ListeningStreak({ loggedIn, entries }: Props) {
           Longest Streak: <span>{longestStreak} days</span>
         </div>
       </div>
+
+      {insight && (
+        <div className="streak-insight">
+          <p>{insight}</p>
+        </div>
+      )}
     </div>
   );
 }
