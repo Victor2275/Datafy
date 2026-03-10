@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Navbar from './components/Navbar.tsx'
 import AddEntry from './components/AddEntry.tsx'
 import ListeningHistory from './components/ListeningHistory.tsx'
@@ -10,6 +11,22 @@ import Search from "./components/Search.tsx"
 
 type Page = 'listening log' | 'history' | 'stats' | 'search' | 'friends'
 
+const pageToPath: Record<Page, string> = {
+  'listening log': '/',
+  'history': '/history',
+  'stats': '/stats',
+  'search': '/search',
+  'friends': '/friends',
+}
+
+const pathToPage: Record<string, Page> = {
+  '/': 'listening log',
+  '/history': 'history',
+  '/stats': 'stats',
+  '/search': 'search',
+  '/friends': 'friends',
+}
+
 function normalizeGenre(rawGenre: unknown): string {
   if (typeof rawGenre !== "string") return "-"
   const value = rawGenre.trim()
@@ -18,7 +35,10 @@ function normalizeGenre(rawGenre: unknown): string {
 }
 
 export default function App() {
-  const [activePage, setActivePage] = useState<Page>('listening log')
+  const location = useLocation()
+  const navigate = useNavigate()
+  const activePage: Page = pathToPage[location.pathname] ?? 'listening log'
+  const setActivePage = (page: Page) => navigate(pageToPath[page])
   const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null)
   const [userName, setUserName] = useState<string | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
