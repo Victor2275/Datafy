@@ -42,8 +42,8 @@ npm install
 SPOTIFY_CLIENT_ID=your_client_id
 SPOTIFY_CLIENT_SECRET=your_client_secret
 PORT=5050
-SPOTIFY_REDIRECT_URI=https://127.0.0.1:5050/auth/callback
-MONGODB_URI="mongodb+srv://datafyAdmin:DATAFY5@datafyserver.rdp3qxr.mongodb.net/?appName=DatafyServer"
+SPOTIFY_REDIRECT_URI=your_spotify_redirect
+MONGODB_URI= your_database
 ```
 
 5. Run the application
