@@ -49,6 +49,7 @@ export default function Stats({ loggedIn, entries = [] }: StatsProps) {
 
   const topArtists = Object.entries(artistCounts)
     .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
 
   const getTopItems = (field: keyof HistoryEntry, limit = 100) => {
     const counts: Record<string, number> = {}
@@ -71,7 +72,7 @@ export default function Stats({ loggedIn, entries = [] }: StatsProps) {
   }
 
   const { items: topGenres, maxCount: maxGenreCount } =
-    getTopItems("genre")
+    getTopItems("genre",5)
 
 
   const avgRating = useMemo(() => {
