@@ -38,11 +38,7 @@ export default function Stats({ loggedIn, entries = [] }: StatsProps) {
 
   const artistCounts: Record<string, number> = {}
 
-    const savedEntries = filteredEntries.filter(
-    e => e.rating !== 0 || e.mood !== "" || e.notes !== ""
-   )
-
-  savedEntries.forEach(entry => {
+  filteredEntries.forEach(entry => {
     entry.artist.split(",").forEach(a => {
       const artist = a.trim()
       if (!artist || artist === "-") return
@@ -53,9 +49,8 @@ export default function Stats({ loggedIn, entries = [] }: StatsProps) {
 
   const topArtists = Object.entries(artistCounts)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
 
-  const getTopItems = (field: keyof HistoryEntry, limit = 5) => {
+  const getTopItems = (field: keyof HistoryEntry, limit = 100) => {
     const counts: Record<string, number> = {}
     let maxCount = 0
 
@@ -76,7 +71,7 @@ export default function Stats({ loggedIn, entries = [] }: StatsProps) {
   }
 
   const { items: topGenres, maxCount: maxGenreCount } =
-    getTopItems("genre", 5)
+    getTopItems("genre")
 
 
   const avgRating = useMemo(() => {
