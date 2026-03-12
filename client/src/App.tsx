@@ -53,19 +53,35 @@ export default function App() {
 
   const [loggedIn, setLoggedIn] = useState(() => {
     const params = new URLSearchParams(window.location.search)
-    if (params.get("loggedIn") === "true") {
-      localStorage.setItem("loggedIn", "true")
-      return true
+    const sessionId = params.get("sessionId");
+    
+    if (sessionId) {
+      localStorage.setItem("sessionId", sessionId);
+      // Clean up the URL so the token isn't visible
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return true;
     }
-    return localStorage.getItem("loggedIn") === "true"
-  })
+    return !!localStorage.getItem("sessionId");
+  });
 
-useEffect(() => {
+  // 2. Helper to attach token to requests
+    const getAuthHeaders = (): HeadersInit => {
+    const token = localStorage.getItem("sessionId");
+    const headers: Record<string, string> = {};
+    
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+    
+    return headers;
+  };
+
+  useEffect(() => {
     if (!loggedIn) return
 
     async function fetchUser() {
       try {
-        const res = await fetch("/auth/me")
+        const res = await fetch("/auth/me", { headers: getAuthHeaders() })
         
         if (!res.ok) {
           throw new Error("Spotify authentication failed.")
@@ -81,9 +97,9 @@ useEffect(() => {
         setLoggedIn(false)
         setUserId(null)
         setUserName(null)
-        localStorage.removeItem("loggedIn")
+        localStorage.removeItem("sessionId")
         
-        setError("Spotify connection failed. Make sure your Spotify email is added to the Developer Dashboard whitelist.")
+        setError("Spotify connection failed. Please log in again.")
       }
     }
     fetchUser()
@@ -96,13 +112,12 @@ useEffect(() => {
       setLoading(true)
       setError(null)
       try {
-        // Fetch Spotify recent tracks and MongoDB saved entries in parallel
         const [recentRes, savedRes] = await Promise.all([
-          fetch("/auth/recent"),
-          fetch(`/api/listening-entries?userId=${userId}`)
+          fetch("/auth/recent", { headers: getAuthHeaders() }),
+          fetch(`/api/listening-entries?userId=${userId}`, { headers: getAuthHeaders() })
         ])
 
-let spotifyEntries: HistoryEntry[] = []
+        let spotifyEntries: HistoryEntry[] = []
         if (recentRes.ok) {
           const recentData = await recentRes.json()
           spotifyEntries = recentData.items.map((item: any) => ({
@@ -118,7 +133,6 @@ let spotifyEntries: HistoryEntry[] = []
           }))
         }
 
-        // Map MongoDB saved entries
         let savedEntries: HistoryEntry[] = []
         if (savedRes.ok) {
           const savedData = await savedRes.json()
@@ -156,7 +170,6 @@ let spotifyEntries: HistoryEntry[] = []
 
   function handleUpdateEntry(updated: HistoryEntry) {
     setHistoryEntries(prev => {
-      // First try matching by id (works for subsequent updates where id is already a MongoDB _id)
       const exactMatch = prev.some(e => e.id === updated.id);
       if (exactMatch) {
         return prev.map(e => e.id === updated.id ? updated : e);
@@ -228,7 +241,7 @@ let spotifyEntries: HistoryEntry[] = []
 
         {activePage === 'stats' && (
           <div className="page-section">
-            <div className="page-heading">
+             <div className="page-heading">
              <h2>Analytics Dashboards</h2>
              <p>Gain insights and discover trends from your listening habits.</p>
            </div>

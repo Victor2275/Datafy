@@ -4,6 +4,8 @@ import https from "https";
 import fs from "fs";
 import axios from "axios";
 import mongoose from "mongoose";
+import crypto from "crypto";
+
 import listeningEntryRoute from "./routes/listeningEntryRoute.js";
 import userRoute from "./routes/userRoute.js"; 
 import { calculateStreak } from './controllers/streakUtils.js';
@@ -19,8 +21,11 @@ mongoose.connect(process.env.MONGODB_URI, {
   .catch(err => console.error('MongoDB connection error:', err));
 
 const app = express();
-
 app.use(express.json());
+
+// --- IN-MEMORY SESSION MAP ---
+const userSessions = new Map();
+
 app.use("/api/listening-entries", listeningEntryRoute);
 app.use("/api/users", userRoute); 
 
@@ -36,9 +41,11 @@ const {
   PORT = 5050,
 } = process.env;
 
+const SPOTIFY_ACCOUNTS = "https://" + "accounts.spotify.com";
+const SPOTIFY_API = "https://" + "api.spotify.com/v1";
+
 app.get("/auth/login", (_req, res) => {
   const scope = "user-read-private user-read-email user-read-recently-played user-read-currently-playing";
-
   const params = new URLSearchParams({
     response_type: "code",
     client_id: SPOTIFY_CLIENT_ID,
@@ -46,18 +53,15 @@ app.get("/auth/login", (_req, res) => {
     redirect_uri: SPOTIFY_REDIRECT_URI,
     show_dialog: "true",
   });
-
-  res.redirect(`https://accounts.spotify.com/authorize?${params.toString()}`);
+  res.redirect(`${SPOTIFY_ACCOUNTS}/authorize?${params.toString()}`);
 });
-
-let spotifyTokens = null;
 
 app.get("/auth/callback", async (req, res) => {
   const code = req.query.code;
 
   try {
     const response = await axios.post(
-      "https://accounts.spotify.com/api/token",
+      `${SPOTIFY_ACCOUNTS}/api/token`,
       new URLSearchParams({
         grant_type: "authorization_code",
         code: String(code),
@@ -66,23 +70,23 @@ app.get("/auth/callback", async (req, res) => {
       {
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
-          Authorization:
-            "Basic " +
-            Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64"),
+          Authorization: "Basic " + Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64"),
         },
       }
     );
 
-    spotifyTokens = {
+    const sessionId = crypto.randomUUID();
+
+    userSessions.set(sessionId, {
       access_token: response.data.access_token,
       refresh_token: response.data.refresh_token,
       expires_in: Date.now() + response.data.expires_in * 1000
-    }
+    });
 
-    console.log("Access token:", spotifyTokens.access_token);
-    console.log("Expires in:", spotifyTokens.expires_in, " seconds");
-
-    res.redirect("http://localhost:5173/?loggedIn=true");
+    console.log("New session created:", sessionId);
+    
+    // Redirecting back to the HTTP Vite frontend with the ID
+    res.redirect(`http://localhost:5173/?sessionId=${sessionId}`);
 
   } catch (err) {
     console.error(err.response?.data || err.message);
@@ -90,27 +94,42 @@ app.get("/auth/callback", async (req, res) => {
   }
 });
 
-async function refreshAccessToken(){
-  const response = await axios.post(
-    "https://accounts.spotify.com/api/token",
-    new URLSearchParams({
-      grant_type: "refresh_token",
-      refresh_token: spotifyTokens.refresh_token
-    }),
-    {
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        Authorization:
-        "Basic " + 
-        Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64"),
-      },
-    }
-  );
+async function getValidToken(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
 
-  spotifyTokens.access_token = response.data.access_token;
-  spotifyTokens.expires_in = Date.now() + response.data.expires_in * 1000;
-  console.log("Access token refreshed:", spotifyTokens.access_token);
-  return spotifyTokens.access_token;
+  const sessionId = authHeader.split(" ")[1];
+  const session = userSessions.get(sessionId);
+  
+  if (!session) return null;
+
+  if (Date.now() > session.expires_in) {
+    try {
+      const response = await axios.post(
+        `${SPOTIFY_ACCOUNTS}/api/token`,
+        new URLSearchParams({
+          grant_type: "refresh_token",
+          refresh_token: session.refresh_token
+        }),
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: "Basic " + Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64"),
+          },
+        }
+      );
+
+      session.access_token = response.data.access_token;
+      session.expires_in = Date.now() + response.data.expires_in * 1000;
+      userSessions.set(sessionId, session);
+      console.log("Token refreshed for session:", sessionId);
+    } catch (err) {
+      console.error("Refresh failed:", err.message);
+      return null;
+    }
+  }
+
+  return session.access_token;
 }
 
 async function fetchGenre(accessToken, artistIds) {
@@ -119,7 +138,7 @@ async function fetchGenre(accessToken, artistIds) {
 
   try {
     const artistRes = await axios.get(
-      `https://api.spotify.com/v1/artists?ids=${ids.join(",")}`,
+      `${SPOTIFY_API}/artists?ids=${ids.join(",")}`,
       { headers: { Authorization: `Bearer ${accessToken}`}}
     );
 
@@ -129,19 +148,15 @@ async function fetchGenre(accessToken, artistIds) {
       map[artist.id] = artist.genres || []; 
     }
 
-    return map; 
+    return map;
   } catch (err) {
-    console.error(
-      "Genre fetch failed:",
-      err.response?.data || err.message
-    );
+    console.error("Genre fetch failed:", err.response?.data || err.message);
     return {};
   }
 }
 
 function rankTrackGenres(trackArtistIds, genreMap) {
   const counts = new Map();
-
   for (const artistId of trackArtistIds) {
     const genres = genreMap[artistId] || [];
     for (const genre of genres) {
@@ -155,32 +170,20 @@ function rankTrackGenres(trackArtistIds, genreMap) {
 }
 
 app.get("/auth/recent", async (req, res) => {
-  if (!spotifyTokens?.access_token) {
-    return res.status(401).json({ error: "Log in" });
-  }
-
-  if (Date.now() > spotifyTokens.expires_in) {
-    spotifyTokens.access_token = await refreshAccessToken();
-  }
+  const accessToken = await getValidToken(req);
+  if (!accessToken) return res.status(401).json({ error: "Unauthorized" });
 
   try {
-    const spotifyRes = await axios.get(
-      "https://api.spotify.com/v1/me/player/recently-played",
-      {
-        headers: {
-          Authorization: `Bearer ${spotifyTokens.access_token}`,
-        },
-        params: {
-          limit: 50,
-        }
-      }
-    );
+    const spotifyRes = await axios.get(`${SPOTIFY_API}/me/player/recently-played`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      params: { limit: 50 }
+    });
 
     const items = spotifyRes.data.items || [];
     const artistIds = items
       .flatMap((it) => (it?.track?.artists || []).map((artist) => artist?.id))
       .filter(Boolean);
-    const genreMap = await fetchGenre(spotifyTokens.access_token, artistIds);
+    const genreMap = await fetchGenre(accessToken, artistIds);
 
     const addGenre = items.map((it) => {
       const trackArtistIds = (it?.track?.artists || [])
@@ -202,21 +205,12 @@ app.get("/auth/recent", async (req, res) => {
 });
 
 app.get("/auth/me", async (req, res) => {
-  if (!spotifyTokens?.access_token) {
-    return res.status(401).json({error: "Log in"})
-  }
-  if (Date.now() > spotifyTokens.expires_in) {
-      spotifyTokens.access_token = await refreshAccessToken();
-  }
+  const accessToken = await getValidToken(req);
+  if (!accessToken) return res.status(401).json({ error: "Unauthorized" });
   try {
-    const spotifyRes = await axios.get(
-      "https://api.spotify.com/v1/me",
-        {
-          headers: {
-            Authorization: `Bearer ${spotifyTokens.access_token}`
-          }
-        }
-    );
+    const spotifyRes = await axios.get(`${SPOTIFY_API}/me`, {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
 
     const userData = {
       spotifyId: spotifyRes.data.id,
@@ -243,9 +237,8 @@ app.get("/auth/me", async (req, res) => {
 });
 
 app.get("/auth/streak", async (req, res) => {
-  if (!spotifyTokens?.access_token) {
-    return res.status(401).json({ error: "Not logged in" });
-  }
+  const accessToken = await getValidToken(req);
+  if (!accessToken) return res.status(401).json({ error: "Unauthorized" });
 
   const { userId } = req.query;
   if (!userId) {
@@ -277,3 +270,4 @@ https
   .listen(PORT, "0.0.0.0", () => {
     console.log(`HTTPS server listening on ${PORT}`);
   });
+  
